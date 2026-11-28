@@ -936,7 +936,7 @@ const server = createServer(async (req, res) => {
       if (path === '/api/training/ai-recheck' && req.method === 'POST') {
         const meR = currentUser(req); if (!meR || meR.role !== 'owner') return json(res, 401, { error: '管理者のみ利用できます' });
         const [a1, a2] = await Promise.all([sensei.recheck(), oral.recheck()]);
-        return json(res, 200, { ok: true, sensei: a1, oral: a2 });
+        return json(res, 200, { ok: true, sensei: a1, oral: a2, key: sensei.keyHint() });
       }
       if (path === '/api/training/sensei/reports' && req.method === 'GET') {
         const meS = currentUser(req); if (!meS || meS.role !== 'owner') return json(res, 401, { error: '管理者のみ利用できます' });
