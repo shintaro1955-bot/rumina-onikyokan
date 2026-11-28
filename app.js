@@ -1779,8 +1779,11 @@ const NAV_ALIAS = { ranking: 'league', my: 'me' };
 function nav(v) {
   // まだ開いていない画面には入れない。研修を通した分だけ開く。
   if (!viewAllowed(v)) {
-    const st = window.__stageInfo;
-    alert(`この画面はまだ開いていません。\n${st && st.next ? st.next : '研修を進めると開きます。'}`);
+    // 押した画面が開く条件を返す。本人の次の段を返すと、別の画面の条件を案内してしまう。
+    const when = opensAt(v);
+    const NAME = { today: 'Today', field: 'Field Replay', academy: 'Academy（教材）', league: 'League',
+      me: 'My Performance', roleplay: 'ロープレ道場', apocoach: 'アポコーチ', cyzen: '全営業KPI', compliance: '入力チェック' };
+    alert(`${NAME[v] || 'この画面'}はまだ開いていません。\n${when}に開きます。`);
     v = 'training';
   }
   // ロープレ道場を離れるときはマイク/音声を止める（付けっぱなし防止）。
@@ -4140,7 +4143,7 @@ async function traInvite() {
   let r; try { r = await API.inviteOne(name, corp); } catch (e) { r = { ok: false, why: e.message }; }
   if (!r.ok) { if (out) out.innerHTML = `<div class="text-[12.5px] text-rose-600">${String(r.why || '出せませんでした').replace(/</g, '&lt;')}</div>`; return; }
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
-  if (out) out.innerHTML = `<div class="p-3 rounded-lg border border-emerald-300 bg-emerald-50">
+  const card = `<div class="p-3 rounded-lg border border-emerald-300 bg-emerald-50">
     <div class="text-[12.5px] font-semibold text-emerald-900">${esc(r.name)}さんのリンク（${r.days}日有効）</div>
     <div class="text-[11.5px] text-neutral-700 mt-1.5 break-all font-mono">${esc(r.url)}</div>
     <div class="flex gap-2 mt-2">
@@ -4148,7 +4151,10 @@ async function traInvite() {
       <span class="text-[11.5px] text-neutral-500 self-center">Slackでも、口頭でも、紙でも渡せます。</span>
     </div></div>`;
   const n = document.getElementById('invName'); if (n) n.value = '';
-  loadInvite();
+  // 先に一覧を描き直してから、新しくできた #invOut にリンクを入れる。
+  // 逆にすると loadInvite() が親ごと描き直して、出したばかりのリンクが消える。
+  await loadInvite();
+  const out2 = document.getElementById('invOut'); if (out2) out2.innerHTML = card;
 }
 async function traCopyInvite(btn) {
   try { await navigator.clipboard.writeText(btn.dataset.url); btn.textContent = 'コピーしました'; setTimeout(() => (btn.textContent = 'コピーする'), 1800); }
