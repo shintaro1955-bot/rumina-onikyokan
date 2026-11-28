@@ -37,6 +37,9 @@
     --shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.4);
   }
   *{scrollbar-width:thin}
+  /* 固定ヘッダー60pxの下に見出しが潜らないようにする */
+  html{scroll-padding-top:72px}
+  h1,h2,h3,section,[id]{scroll-margin-top:72px}
   html,body{background:var(--bg);color:var(--text);
     font-family:'Geist','Inter',-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;}
   ::-webkit-scrollbar{width:10px;height:10px}
@@ -77,6 +80,8 @@
      最低幅を持たせて原寸に近づけ、はみ出す分は枠の中で横に送る。 */
   .ls-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .ls-fig svg{min-width:520px}
+  :where(button,a,summary,[role=button],input,select,textarea):focus-visible{
+    outline:3px solid var(--info);outline-offset:2px;border-radius:6px}
   .muted{color:var(--muted)}
   .num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
 
@@ -93,8 +98,9 @@
     font-weight:600;color:var(--muted);cursor:pointer;border:0;background:transparent;transition:.15s}
   .tn-pill:hover{background:var(--surface-2);color:var(--text)}
   .tn-pill.nav-active{color:var(--primary);background:var(--primary-soft)}
-  .tn-ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;
-    color:var(--muted);cursor:pointer;border:0;background:transparent}
+  /* 44x44を確保し、隣との間隔も空ける（6px間隔で38pxだと誤タップする） */
+  .tn-ico{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:10px;
+    color:var(--muted);cursor:pointer;border:0;background:transparent;margin-inline:1px}
   .tn-ico:hover{background:var(--surface-2);color:var(--text)}
   .tn-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid var(--border);cursor:pointer}
   .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
@@ -240,6 +246,8 @@
   #botnav{position:fixed;bottom:0;inset-inline:0;z-index:40;display:none;grid-auto-flow:column;grid-auto-columns:1fr;
     background:var(--surface);border-top:1px solid var(--border);padding:6px 0 max(6px,env(safe-area-inset-bottom))}
   @media(max-width:899px){ #botnav{display:grid} }
+  /* タブが1つも出ない段（研修前）では、帯ごと消す。空の棚が残ると壊れて見える */
+  .bn-item{min-height:48px;justify-content:center}
   .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:10px;font-weight:600;
     color:var(--muted);background:transparent;border:0;cursor:pointer}
   .bn-item.nav-active{color:var(--primary)}

@@ -208,7 +208,7 @@ window.API = (function () {
   const saveQuestion = (q) => trPost('/api/training/admin/question', q);
   const fieldCheck = (days) => trJson('/api/training/admin/field-check?days=' + (days || 14));
   const dispatchPlan = () => trJson('/api/dispatch/plan');
-  const inviteOne = (name, corp) => trPost('/api/training/invite', { name, corp });
+  const inviteOne = (name, corp, kind) => trPost('/api/training/invite', { name, corp, kind });
   const invitedList = () => trJson('/api/training/invited');
   const dispatchSlack = (live) => trJson('/api/dispatch/slack' + (live ? '?live=1' : ''));
   const dispatchRun = (live) => trPost('/api/dispatch/run' + (live ? '?live=1' : ''), {});
