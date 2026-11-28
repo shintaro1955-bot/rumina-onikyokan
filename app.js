@@ -2958,7 +2958,7 @@ async function loadTraining() {
         background:${done ? 'var(--primary)' : 'var(--surface-2)'};color:${done ? '#fff' : 'var(--muted)'}">${done ? '✓' : n}</span>
       <div class="tr-step-body" style="flex:1;min-width:0">
         <div style="font-size:13.5px;font-weight:700;color:${col}">STEP${n}　${esc(b.title)}</div>
-        <div class="muted" style="font-size:11.5px">${b.best != null ? `ベスト ${b.best}/${b.total}　` : ''}受験 ${b.attempts}回</div>
+        <div class="muted" style="font-size:11.5px">${b.best != null ? `ベスト ${b.best}/${b.total}　` : ''}受験 ${b.attempts}回${b.stopped ? `　中断 ${b.stopped}回` : ''}</div>
         ${(now || done) ? `<div style="margin-top:6px;font-size:11.5px;line-height:1.75;color:var(--muted)">
           ${M.purpose ? `<div><b style="color:var(--text)">目的</b>　${esc(M.purpose)}</div>` : ''}
           ${M.contents ? `<div><b style="color:var(--text)">内容</b>　${esc(M.contents)}</div>` : ''}
@@ -3357,8 +3357,17 @@ async function loadTrainingAdmin() {
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   const box = document.getElementById('traRoster');
   let d; try { d = await API.trainingRoster(); } catch (e) { if (box) box.innerHTML = `<div class="fo-card" style="padding:18px;color:#e11d48">${esc(e.message)}</div>`; return; }
-  const rows = d.rows || [];
-  const cnt = k => rows.filter(r => r.status === k).length;
+  const all = d.rows || [];
+  const cnt = k => all.filter(r => r.status === k).length;
+  // 15人を毎朝さばくには、止まっている人から順に出るのが前提。既定は止まっている順。
+  const SORT = window.__traSort || 'idle';
+  const ORD = { locked: 0, in_training: 1, pending: 2, cleared: 3, suspended: 4 };
+  const rows = [...all].sort((a, b) => {
+    if (SORT === 'idle') return (b.idleDays ?? -1) - (a.idleDays ?? -1);
+    if (SORT === 'status') return (ORD[a.status] ?? 9) - (ORD[b.status] ?? 9);
+    return String(a.name).localeCompare(String(b.name), 'ja');
+  });
+  const stale = all.filter(r => r.status !== 'cleared' && r.idleDays != null && r.idleDays >= 3).length;
 
   const tr = rows.map(r => {
     const [lab, cls] = TRA_ST[r.status] || TRA_ST.locked;
@@ -3370,7 +3379,8 @@ async function loadTrainingAdmin() {
       <td class="px-3 py-2 whitespace-nowrap"><span class="${cls} font-semibold text-[12.5px]">${lab}</span></td>
       <td class="px-3 py-2 text-center text-[13px] whitespace-nowrap">${dot(1)} ${dot(2)} ${dot(3)} ${dot(4)}</td>
       <td class="px-3 py-2 text-[12px] text-neutral-500 whitespace-nowrap">${days == null ? '—' : days < 0 ? '<span class="text-rose-600">期限切れ</span>' : `あと${days}日`}</td>
-      <td class="px-3 py-2 text-[12px] text-neutral-500 whitespace-nowrap">${r.attempts}回${r.reviewLeft ? ` ・ 復習${r.reviewLeft}` : ''}</td>
+      <td class="px-3 py-2 text-[12px] whitespace-nowrap ${r.status !== 'cleared' && r.idleDays != null && r.idleDays >= 3 ? 'text-rose-600 font-semibold' : 'text-neutral-500'}">${r.lastAt ? (r.idleDays === 0 ? '今日' : `${r.idleDays}日前`) : 'まだ'}</td>
+      <td class="px-3 py-2 text-[12px] text-neutral-500 whitespace-nowrap">${r.attempts}回${r.stopped ? ` ・ 中断${r.stopped}` : ''}${r.reviewLeft ? ` ・ 復習${r.reviewLeft}` : ''}</td>
       <td class="px-3 py-2 whitespace-nowrap">
         ${r.status === 'pending' ? `<button onclick="traApprove('${esc(r.user)}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[12px] font-semibold">承認する</button>` : ''}
         ${r.status === 'cleared' ? `<button onclick="traSuspend('${esc(r.user)}')" class="px-3 py-1 rounded-lg border border-neutral-300 text-neutral-600 text-[12px]">停止</button>` : ''}
@@ -3380,8 +3390,10 @@ async function loadTrainingAdmin() {
   box.innerHTML = card(`<div class="p-4">
     <div class="flex items-center justify-between gap-3 flex-wrap">
       <div><div class="font-semibold text-neutral-800">研修の進み</div>
-        <div class="text-[12px] text-neutral-500 mt-0.5">営業解禁 ${cnt('cleared')}人 ・ 承認待ち ${cnt('pending')}人 ・ 研修中 ${cnt('in_training')}人 ・ 未解禁 ${cnt('locked')}人 ・ 停止中 ${cnt('suspended')}人</div></div>
-      <div class="flex gap-2">
+        <div class="text-[12px] text-neutral-500 mt-0.5">営業解禁 ${cnt('cleared')}人 ・ 承認待ち ${cnt('pending')}人 ・ 研修中 ${cnt('in_training')}人 ・ 未解禁 ${cnt('locked')}人 ・ 停止中 ${cnt('suspended')}人</div>
+        ${stale ? `<div class="text-[12px] text-rose-600 font-semibold mt-1">3日以上動いていない人が ${stale}人います</div>` : ''}</div>
+      <div class="flex gap-2 flex-wrap">
+        ${[['idle', '止まっている順'], ['status', '状態順'], ['name', '氏名順']].map(([k, l]) => `<button onclick="traSort('${k}')" class="px-3 py-1.5 rounded-lg border text-[12.5px] ${SORT === k ? 'bg-emerald-600 text-white border-emerald-600' : 'border-neutral-300 text-neutral-700'}">${l}</button>`).join('')}
         <button onclick="traCsv()" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 text-[12.5px]">CSVで出す</button>
         <button onclick="traLawAlert()" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 text-[12.5px]">法改正アラート</button>
       </div>
@@ -3390,8 +3402,9 @@ async function loadTrainingAdmin() {
       <thead class="bg-neutral-50 text-neutral-500 text-[11.5px]"><tr>
         <th class="px-3 py-2 text-left font-medium">氏名</th><th class="px-3 py-2 text-left font-medium">状態</th>
         <th class="px-3 py-2 text-center font-medium">STEP 1234</th><th class="px-3 py-2 text-left font-medium">特商法の期限</th>
+        <th class="px-3 py-2 text-left font-medium">最後に動いた</th>
         <th class="px-3 py-2 text-left font-medium">受験</th><th class="px-3 py-2 text-left font-medium"></th></tr></thead>
-      <tbody>${tr || '<tr><td class="px-3 py-4 text-neutral-500" colspan="6">対象者がいません。</td></tr>'}</tbody></table></div>
+      <tbody>${tr || '<tr><td class="px-3 py-4 text-neutral-500" colspan="7">対象者がいません。</td></tr>'}</tbody></table></div>
   </div>`);
   window.__traRows = rows;
   loadTrainingQuestions();
@@ -3501,19 +3514,46 @@ async function loadTrainingQuestions(type) {
 async function loadTrainingAudit() {
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   const box = document.getElementById('traAudit'); if (!box) return;
-  let d; try { d = await API.trainingAudit(60); } catch (e) { box.innerHTML = ''; return; }
-  const A = { start: '受験開始', pass: '合格', fail: '不合格', abort: '中断', approve: '承認', suspend: '停止', law_alert: '法改正アラート', question_verify: '問題を確認' };
+  const n = window.__auditN || 200;
+  let d; try { d = await API.trainingAudit(n); } catch (e) { box.innerHTML = ''; return; }
+  const A = { start: '受験開始', pass: '合格', fail: '不合格', abort: '中断', approve: '承認', suspend: '停止',
+    law_alert: '法改正アラート', question_verify: '問題を確認', ask: '新人からの質問', invite: '招待を発行',
+    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず' };
   const rows = (d.rows || []).map(r => `<tr class="border-t border-neutral-200">
     <td class="px-3 py-1.5 text-[11.5px] text-neutral-400 whitespace-nowrap">${esc(String(r.at).replace('T', ' ').slice(0, 16))}</td>
     <td class="px-3 py-1.5 text-[12px] text-neutral-700 whitespace-nowrap">${esc(A[r.action] || r.action)}</td>
+    <td class="px-3 py-1.5 text-[12px] text-neutral-500 whitespace-nowrap">${esc(r.actor || '—')}</td>
     <td class="px-3 py-1.5 text-[12px] text-neutral-600 whitespace-nowrap">${esc(r.target || '—')}</td>
     <td class="px-3 py-1.5 text-[11.5px] text-neutral-500">${esc(JSON.stringify(r.detail || {}).slice(1, -1).replace(/"/g, '').slice(0, 90))}</td></tr>`).join('');
   box.innerHTML = card(`<div class="p-4">
-    <div class="font-semibold text-neutral-800">記録</div>
-    <div class="text-[12px] text-neutral-500 mt-0.5">受験・合否・承認・問題の確認をすべて残しています。消せません。</div>
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div><div class="font-semibold text-neutral-800">記録</div>
+      <div class="text-[12px] text-neutral-500 mt-0.5">受験・合否・承認・問題の確認をすべて残しています。消せません。いま ${(d.rows || []).length} 件を表示。</div></div>
+      <div class="flex gap-1.5">
+        ${[200, 1000, 5000].map(x => `<button onclick="traAuditN(${x})" class="px-2.5 py-1.5 rounded-lg border text-[12px] ${n === x ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-neutral-200 text-neutral-700'}">${x}件</button>`).join('')}
+        <button onclick="traAuditCsv()" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white text-[12px] text-neutral-700">CSVで出す</button>
+      </div>
+    </div>
     <div class="overflow-x-auto mt-3 max-h-[320px] overflow-y-auto"><table class="w-full text-[13px] min-w-[560px]"><tbody>${rows || '<tr><td class="px-3 py-3 text-neutral-500">まだ記録がありません。</td></tr>'}</tbody></table></div>
   </div>`);
 }
+
+function traSort(k) { window.__traSort = k; loadTrainingAdmin(); }
+window.traSort = traSort;
+function traAuditN(n) { window.__auditN = n; loadTrainingAudit(); }
+async function traAuditCsv() {
+  const d = await API.trainingAudit(window.__auditN || 200);
+  const A = { start: '受験開始', pass: '合格', fail: '不合格', abort: '中断', approve: '承認', suspend: '停止',
+    law_alert: '法改正アラート', question_verify: '問題を確認', ask: '新人からの質問', invite: '招待を発行',
+    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず' };
+  const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const lines = [['日時', '操作', '実行した人', '対象', '中身'].map(q).join(',')];
+  for (const r of (d.rows || [])) lines.push([r.at, A[r.action] || r.action, r.actor || '', r.target || '', JSON.stringify(r.detail || {})].map(q).join(','));
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = `研修の記録_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+window.traAuditN = traAuditN; window.traAuditCsv = traAuditCsv;
 
 async function traVerifyAll() {
   const v = (document.getElementById('traVerifier') || {}).value || '';
@@ -3526,7 +3566,8 @@ async function traVerifyAll() {
   try { await API.trainingVerify(codes, v.trim()); loadTrainingAdmin(); } catch (e) { alert(e.message); }
 }
 async function traApprove(user) {
-  const c = prompt('承認コメント（面談内容など）'); if (c === null) return;
+  const c = prompt('承認コメント（面談でいつ・誰が・何を見たか。記録に残ります）'); if (c === null) return;
+  if (String(c).trim().length < 10) { alert('面談の中身を書いてください。いつ・誰が・何を確認したかが分かる形でお願いします（10文字以上）。'); return; }
   try { const r = await API.trainingApprove(user, c); if (!r.ok) { alert(r.why || '承認できません'); return; } loadTrainingAdmin(); } catch (e) { alert(e.message); }
 }
 async function traSuspend(user) {
@@ -3540,11 +3581,14 @@ async function traLawAlert() {
 }
 function traCsv() {
   const rows = window.__traRows || [];
-  const head = ['ログイン名', '氏名', '状態', 'STEP1合格', 'STEP2合格', 'STEP3合格', '特商法期限', 'STEP4合格', '承認日', '受験回数'];
+  const head = ['ログイン名', '氏名', '状態', 'STEP1合格', 'STEP2合格', 'STEP3合格', '特商法期限', 'STEP4合格',
+    '承認日', '承認した人', '最後に動いた日', '止まっている日数', '受験回数', '中断回数', '復習の残り'];
   const esc = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
   const body = rows.map(r => [r.user, r.name, (TRA_ST[r.status] || [])[0] || r.status,
     (r.step1At || '').slice(0, 10), (r.step2At || '').slice(0, 10), (r.step3At || '').slice(0, 10),
-    (r.step3Expires || '').slice(0, 10), (r.step4At || '').slice(0, 10), (r.approvedAt || '').slice(0, 10), r.attempts].map(esc).join(','));
+    (r.step3Expires || '').slice(0, 10), (r.step4At || '').slice(0, 10), (r.approvedAt || '').slice(0, 10),
+    r.approvedBy || '', (r.lastAt || '').slice(0, 10), r.idleDays == null ? '' : r.idleDays,
+    r.attempts, r.stopped || 0, r.reviewLeft || 0].map(esc).join(','));
   const csv = '﻿' + [head.map(esc).join(','), ...body].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -4010,13 +4054,16 @@ async function trStudy(step) {
   const groups = Object.entries(d.groups || {}).map(([cat, rows]) => `
     <div style="margin-top:18px">
       <div style="font-size:13px;font-weight:700;color:var(--primary)">${esc(CATNAME[cat] || cat)}　<span class="muted" style="font-weight:600">${rows.length}項目</span></div>
-      ${rows.map(r => `<div style="border-top:1px solid var(--border);padding:12px 0">
-        <div style="font-size:13.5px;font-weight:600;color:var(--text);line-height:1.6">${esc(r.question)}</div>
-        <div style="font-size:13px;color:var(--primary);font-weight:600;margin-top:4px">${esc(r.answer)}</div>
+      ${rows.map(r => `<details style="border-top:1px solid var(--border);padding:12px 0">
+        <summary style="font-size:13.5px;font-weight:600;color:var(--text);line-height:1.6;cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px">
+          <span style="flex:none;font-size:11px;font-weight:700;color:var(--primary)">答えを見る</span>
+          <span style="min-width:0">${esc(r.question)}</span>
+        </summary>
+        <div style="font-size:13px;color:var(--primary);font-weight:600;margin-top:6px">${esc(r.answer)}</div>
         <div class="muted" style="font-size:12.5px;margin-top:4px;line-height:1.7">${esc(r.explanation)}</div>
         ${r.talkExample ? `<div style="font-size:12.5px;margin-top:5px;padding:8px 10px;border-left:3px solid var(--border);color:var(--text);line-height:1.7">${esc(r.talkExample)}</div>` : ''}
         ${r.sourceNote ? `<div class="muted" style="font-size:11px;margin-top:4px">根拠：${esc(r.sourceNote)}</div>` : ''}
-      </div>`).join('')}
+      </details>`).join('')}
     </div>`).join('');
   wrap.innerHTML = `<div class="fo-card" style="padding:20px">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
@@ -4034,7 +4081,7 @@ async function trStudy(step) {
     ${lessonList(d)}
     <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border)">
       <div style="font-size:14px;font-weight:700;color:var(--text)">一問一答（全${d.total}項目）</div>
-      <div class="muted" style="font-size:12px;margin-top:2px">ここに出ているものがそのまま出題されます。並びと選択肢は毎回変わります。</div>
+      <div class="muted" style="font-size:12px;margin-top:2px">ここに出ているものがそのまま出題されます。並びと選択肢は毎回変わります。<br>答えは閉じてあります。まず自分で言ってみてから開いてください。開かずに言えるようになったら、受けに行ってください。</div>
     </div>
     ${groups}
     <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">
