@@ -2189,13 +2189,18 @@ function welcomeCard(d) {
   if (localStorage.getItem('tr_welcome_done') === '1') return '';
 
   const steps = [1, 2, 3, 4].map(n => (d.steps || {})[n] || {});
-  const mins = steps.reduce((n, m) => n + (m.studyMin || 0) + (m.examMin || 0), 0);
+  // 宣言値ではなくサーバーが実データから出した合計を使う（「20分」と言って73分かかっていた）
+  const mins = (d.minutes || {}).total || steps.reduce((n, m) => n + (m.studyMin || 0) + (m.examMin || 0), 0);
+  const senseiOn = window.__senseiReady !== false;
+  const review = (u.trainKind === 'review');   // 経験者の立て直し。言い回しだけ変える
   return `<section aria-labelledby="wcHead" style="margin-top:14px;padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface)">
-    <div class="muted" style="font-size:11px;font-weight:700;letter-spacing:.14em">RUMINA 新人研修</div>
-    <h2 id="wcHead" style="font-size:19px;font-weight:800;color:var(--text);margin:7px 0 0;line-height:1.5">${esc(u.name || '')}さん、はじめまして。</h2>
+    <div class="muted" style="font-size:11px;font-weight:700;letter-spacing:.14em">${review ? 'RUMINA 研修' : 'RUMINA 新人研修'}</div>
+    <h2 id="wcHead" style="font-size:19px;font-weight:800;color:var(--text);margin:7px 0 0;line-height:1.5">${esc(u.name || '')}さん、${review ? 'おつかれさまです。' : 'はじめまして。'}</h2>
     <p style="font-size:13.5px;line-height:1.95;color:var(--text);margin-top:9px">
-      玄関先で言ってはいけないことを言わないために、そして言えるようになるために、4つの段を通ってもらいます。
-      ここを通るまでは、現場に出る前の段階です。</p>
+      ${review
+        ? 'このアプリは初めてですね。知っていることばかりなら、教材は飛ばして先にテストを受けてください。落としたところだけ読めば終わります。'
+        : '玄関先で言ってはいけないことを言わないために、そして言えるようになるために、4つのテストを順に通ってもらいます。通り終わるまでは、現場に出る前の段階です。'}</p>
+    ${review ? `<div style="margin-top:12px"><button class="fo-btn" onclick="trWelcomeDone();setTimeout(()=>trStart(1),300)" style="width:100%;min-height:48px;font-size:14.5px;font-weight:700">教材を飛ばして、いきなりSTEP1を受ける</button></div>` : ''}
 
     <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px">
       ${steps.map((m, i) => `<div style="display:flex;gap:11px;align-items:flex-start">
@@ -2207,9 +2212,9 @@ function welcomeCard(d) {
     </div>
 
     <div style="margin-top:15px;padding:13px 14px;border-radius:11px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px">
-      <div style="font-size:12.5px;color:var(--text);line-height:1.8"><b>かかる時間</b>　全部で約${mins}分。1章3分なので、移動中に少しずつで構いません。</div>
+      <div style="font-size:12.5px;color:var(--text);line-height:1.8"><b>かかる時間</b>　全部で約${mins}分（読むのに約${(d.minutes || {}).study || 0}分、受験に約${(d.minutes || {}).exam || 0}分）。1章は3〜6分なので、移動中に少しずつで構いません。</div>
       <div style="font-size:12.5px;color:var(--text);line-height:1.8"><b>終わると</b>　承認を受けて営業解禁になり、現場の画面が開きます。</div>
-      <div style="font-size:12.5px;color:var(--text);line-height:1.8"><b>分からないとき</b>　教材の中からAIに聞けます。人に質問も送れます。</div>
+      <div style="font-size:12.5px;color:var(--text);line-height:1.8"><b>分からないとき</b>　${senseiOn ? '教材の中からAIに聞けます。人に質問も送れます。' : '「人に質問する」から担当者に送れます。'}</div>
     </div>
 
     <button class="fo-btn" onclick="trWelcomeDone()" style="margin-top:15px;width:100%;min-height:48px;font-size:14.5px;font-weight:700">はじめる</button>
@@ -2219,8 +2224,11 @@ function trWelcomeDone() {
   try { localStorage.setItem('tr_welcome_done', '1'); } catch (e) {}
   const el = document.querySelector('#trWrap section[aria-labelledby="wcHead"]');
   if (el) el.remove();
-  const go = document.querySelector('#trWrap section button.fo-btn');
-  if (go) go.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // 消えるだけだと、進んだのか壊れたのか分からない。そのまま第1章を開く。
+  const go = [...document.querySelectorAll('#trWrap section button')].find(b => /章を始める/.test(b.textContent));
+  if (go) { go.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => go.click(), 450); return; }
+  const any = document.querySelector('#trWrap section button.fo-btn');
+  if (any) any.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 window.trWelcomeDone = trWelcomeDone;
 
@@ -2274,9 +2282,8 @@ function todayCard(d) {
   }
 
   const row = (icon, label, value) => value ? `<div style="display:flex;gap:9px;margin-top:9px;align-items:flex-start">
-      <span aria-hidden="true" style="flex:none;width:17px;text-align:center;font-size:12px;opacity:.65">${icon}</span>
-      <span style="flex:none;width:68px;font-size:11.5px;color:var(--muted);font-weight:700">${label}</span>
-      <span style="flex:1;min-width:0;font-size:12.5px;color:var(--text);line-height:1.7">${value}</span>
+      <span style="flex:none;width:76px;font-size:12px;color:var(--muted);font-weight:700">${label}</span>
+      <span style="flex:1;min-width:0;font-size:13px;color:var(--text);line-height:1.7">${value}</span>
     </div>` : '';
 
   return `<section aria-labelledby="todayHead" style="margin-top:14px;padding:18px;border:1px solid var(--primary);border-radius:14px;background:var(--primary-soft)">
@@ -2329,7 +2336,7 @@ function blockedNote(n, g, av, d) {
   if (g && g.retryAt) {
     const m = Math.max(1, Math.ceil((Date.parse(g.retryAt) - Date.now()) / 60000));
     return wrap('再受験までお待ちください', `あと約${m}分。その間に教材を読み直してください。`,
-      `<button onclick="trStudy(${n})" style="margin-top:6px;padding:5px 11px;font-size:11.5px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);font-weight:600;cursor:pointer">教材を読む</button>`);
+      `<button onclick="trStudy(${n})" style="margin-top:6px;padding:11px 15px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">教材を読む</button>`);
   }
   return wrap(esc((g && g.why) || '受けられません'), '');
 }
@@ -2364,6 +2371,12 @@ function applyStage() {
     const locked = !owner && Array.isArray(allowed) && !allowed.includes(v);
     el.style.display = locked ? 'none' : '';
   });
+  // タブが1つも残らない段では、帯ごと消す。空の白帯だけが毎画面の下に残ると、壊れて見える。
+  const bn = document.getElementById('botnav');
+  if (bn) {
+    const live = [...bn.querySelectorAll('[data-nav]')].filter(el => el.style.display !== 'none').length;
+    bn.style.display = live ? '' : 'none';
+  }
 }
 /** その画面に入ってよいか。ダメなら理由を返す。 */
 function viewAllowed(v) {
@@ -2675,7 +2688,7 @@ async function loadPosts() {
   box.innerHTML = posts.map(p => {
     if (p.important) API.markRead(p.id);
     const rc = p.reactions || { by: {}, total: 0 };
-    const reacts = ['称賛', 'ナイスアクション', '学びになった'].map(k => `<button class="fo-btn ghost" style="padding:6px 12px;font-size:12px;${p.myReaction === k ? 'color:var(--primary);border-color:var(--primary)' : ''}" onclick="doReact('${p.id}','${k}')">${k}${rc.by[k] ? ' ' + rc.by[k] : ''}</button>`).join('');
+    const reacts = ['称賛', '良い動き', '学びになった'].map(k => `<button class="fo-btn ghost" style="padding:6px 12px;font-size:12px;${p.myReaction === k ? 'color:var(--primary);border-color:var(--primary)' : ''}" onclick="doReact('${p.id}','${k}')">${k}${rc.by[k] ? ' ' + rc.by[k] : ''}</button>`).join('');
     return `<div class="fo-card" style="padding:16px;margin-top:14px" data-post="${p.id}">
       <div style="display:flex;gap:8px;align-items:center"><span class="fo-chip" style="font-size:11px">${POST_LABEL[p.type] || 'お知らせ'}</span>
         ${p.important ? '<span class="fo-chip" style="font-size:11px;background:transparent;color:var(--danger);border:1px solid var(--danger)">重要</span>' : ''}
@@ -2924,15 +2937,22 @@ let TR = { exam: null, idx: 0, answers: [], timer: null, left: 0, locked: false 
 function viewTraining() {
   // 管理側には「営業解禁ゲート」だが、受ける側には研修そのもの。名乗りを分ける。
   const owner = (window.__user || {}).role === 'owner';
-  return `${heroBand('合格するまで現場には出さない。ここを通ってから玄関に立つ。')}
-    ${h1(owner ? '研修（営業解禁ゲート）' : 'Rumina 新人研修', '')}
+  const review = ((window.__user || {}).trainKind === 'review');
+  return `<div id="trHero">${heroBand(review ? '玄関先の基準を、もう一度そろえる。' : '合格するまで現場には出さない。ここを通ってから玄関に立つ。')}
+    ${h1(owner ? '研修（営業解禁ゲート）' : (((window.__user || {}).trainKind === 'review') ? 'Rumina 研修' : 'Rumina 新人研修'), '')}</div>
     <div id="trWrap"><div class="fo-card muted" style="padding:20px">読み込み中…</div></div>`;
 }
+/* ヒーローは研修トップの顔。章や受験の画面にまで出ると、毎回同じ絵を越えてから
+   本文に入ることになり、いま何をしているのかが分からなくなる。 */
+function trHero(show) { const el = document.getElementById('trHero'); if (el) el.style.display = show ? '' : 'none'; }
+window.trHero = trHero;
 
 async function loadTraining() {
+  trHero(true);
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   let d; try { d = await API.trainingOverview(); } catch (e) { wrap.innerHTML = `<div class="fo-card" style="padding:20px;color:#e11d48">${esc(e.message)}</div>`; return; }
+  window.__trOverview = d;   // 受験前の確認で、合格条件と再受験の決まりを出すのに使う
   // 合格した直後に段が変わる。ナビの鍵もその場で開ける（再ログインを待たせない）。
   if ((window.__user || {}).role !== 'owner') {
     window.__stages = d.stages || {};
@@ -2975,7 +2995,7 @@ async function loadTraining() {
             : now ? blockedNote(n, g, av, d)
             : '<span class="muted" style="font-size:11px">—</span>')
         : now && g.ok ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button onclick="trStudy(${n})" style="padding:9px 16px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">教材を読む</button>
+            <button onclick="trStudy(${n})" style="padding:11px 16px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">教材を読む</button>
             <button class="fo-btn" style="padding:9px 16px;font-size:13px" onclick="trStart(${n})">${b.attempts ? 'もう一度受ける' : '受験する'}</button></div>`
         : now ? blockedNote(n, g, av, d)
         : '<span class="muted" style="font-size:11px">—</span>'}
@@ -3012,7 +3032,7 @@ async function loadTraining() {
                 </div>
                 <div style="margin-top:10px"><button class="fo-btn" style="padding:8px 16px;font-size:13px" onclick="trAsk('面談を申し込む')">面談を申し込む</button></div>
               </div>`
-            : `<div style="font-size:13px;color:var(--text);margin-top:12px">残りのテストは あと ${Math.max(0, (d.oralReady ? 4 : 3) - d.unlocked + 1)} つ。${d.oralReady ? '' : '（いま口頭試問を実施できないため、STEP3まで合格したら面談で判断します）'}</div>`}
+            : `<div style="font-size:13px;color:var(--text);margin-top:12px">いまはSTEP${d.unlocked}。合格すると次が開きます。${d.oralReady ? `残り ${Math.max(0, 4 - d.unlocked + 1)}つです。` : `STEP3まで合格したら面談です（いま口頭試問を実施できないため）。残り ${Math.max(0, 3 - d.unlocked + 1)}つと面談。`}</div>`}
       <div id="trMyAsks"></div>
       ${stageBox(d)}
       <div class="fo-stagger" style="margin-top:14px">${steps}</div>
@@ -3027,9 +3047,22 @@ async function loadTraining() {
 
 /* ---- 受験 ---- */
 async function trStart(step) {
+  // 押した瞬間に本番が始まり、1問60秒・中断の扱いは始まってから初めて出ていた。
+  // 受験回数を消費する操作なので、先に条件を見せて確認を取る。
+  const M = ((window.__trOverview || {}).steps || {})[step] || {};
+  const okGo = confirm([
+    `STEP${step} ${M.title || ''} を受けます。`, '',
+    `・${M.passRule || ''}`,
+    '・1問60秒。時間切れはその問題が不正解になります',
+    '・途中で閉じると「中断」として記録され、すぐには受け直せません',
+    `・${M.retryRule || ''}`, '',
+    'いま始めますか。',
+  ].filter(x => x !== undefined).join('\n'));
+  if (!okGo) return;
   let d; try { d = await API.trainingStart(step); } catch (e) { alert(e.message); return; }
   if (!d.ok) { alert(d.why || '受験できません'); return; }
   TR = { exam: d, idx: 0, answers: [], timer: null, left: 60, started: Date.now() };
+  trHero(false);
   window.onbeforeunload = () => '受験中です。閉じると1回ぶんとして記録されます。';
   trRenderQ();
 }
@@ -3045,11 +3078,12 @@ function trRenderQ() {
       <div class="muted" style="font-size:12px;font-weight:700">${TR.idx + 1} / ${TR.exam.total}</div>
       <div id="trTimer" style="font-size:13px;font-weight:700;color:var(--text)">60秒</div>
     </div>
-    <div class="fo-bar" style="height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden">
+    <div class="fo-bar" role="progressbar" aria-label="受験の進み" aria-valuemin="0" aria-valuemax="${TR.exam.total}" aria-valuenow="${TR.idx}"
+      style="height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden">
       <i style="background:var(--primary);width:${Math.round(TR.idx / TR.exam.total * 100)}%"></i></div>
-    <div style="font-size:16px;font-weight:600;color:var(--text);margin-top:16px;line-height:1.6">${esc(q.question)}</div>
-    <div class="fo-stagger" style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-      ${q.choices.map((ch, i) => `<button class="q-choice" onclick="trAnswer(${i})" style="text-align:left;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;line-height:1.5">${esc(ch)}</button>`).join('')}
+    <h2 id="trQ" style="font-size:16px;font-weight:600;color:var(--text);margin:16px 0 0;line-height:1.6">${esc(q.question)}</h2>
+    <div class="fo-stagger" role="radiogroup" aria-labelledby="trQ" style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      ${q.choices.map((ch, i) => `<button class="q-choice" role="radio" aria-checked="false" onclick="trAnswer(${i})" style="text-align:left;padding:13px 15px;min-height:48px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:14.5px;cursor:pointer;line-height:1.5">${esc(ch)}</button>`).join('')}
     </div>
     <div class="muted" style="font-size:11px;margin-top:12px">時間切れは不正解になります。途中で閉じると1回ぶんとして記録されます。</div>
   </div>`;
@@ -3111,10 +3145,32 @@ async function trFinish() {
         ${m.talkExample ? `<div style="font-size:12px;color:var(--text);margin-top:3px">現場ではこう使う：${esc(m.talkExample)}</div>` : ''}
       </div>`).join('')}</div>` : '<div style="font-size:13px;color:var(--primary);margin-top:14px">全問正解。</div>'}
     ${r.reviewLeft ? `<div class="muted" style="font-size:12px;margin-top:14px">間違えた問題は復習キューに入りました（${r.reviewLeft}問）。</div>` : ''}
-    <div style="margin-top:16px"><button class="fo-btn" onclick="nav('training')">研修トップへ</button></div>
+    ${r.passed ? trOpened(r) : ''}
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      ${r.passed && r.unlocked >= 2 && TR.exam && TR.exam.step === 1
+        ? `<button class="fo-btn" onclick="nav('roleplay')">ロープレ道場をのぞく</button>` : ''}
+      <button onclick="nav('training')" style="padding:11px 20px;min-height:46px;font-size:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">研修トップへ</button>
+    </div>
   </div>`;
   countUp(document.getElementById('trScore'), r.score);
   TR = { exam: null, idx: 0, answers: [], timer: null, left: 0 };
+}
+
+/* 合格した直後に「何が開いたか」を出す。ここが一番の山場なのに、
+   いままで「合格」とスコアだけで、ロープレ道場が開いたことも書いていなかった。 */
+function trOpened(r) {
+  const step = (TR.exam || {}).step;
+  const OPEN = {
+    1: ['ロープレ道場', '玄関先の入口3局面を、録音して採点できます'],
+    2: ['Academy（教材）', '全部の章を、いつでも読み返せます'],
+    3: ['面談の申し込み', 'あとは面談で承認を受けるだけです'],
+  }[step];
+  if (!OPEN) return '';
+  return `<div style="margin-top:14px;padding:13px 15px;border:1px solid var(--primary);border-radius:12px;background:var(--primary-soft)">
+    <div style="font-size:12px;font-weight:700;color:var(--primary)">ここが開きました</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-top:3px">${OPEN[0]}</div>
+    <div class="muted" style="font-size:12.5px;margin-top:2px;line-height:1.7">${OPEN[1]}</div>
+  </div>`;
 }
 
 /* ---- 復習 ---- */
@@ -3391,7 +3447,8 @@ async function loadTrainingAdmin() {
     <div class="flex items-center justify-between gap-3 flex-wrap">
       <div><div class="font-semibold text-neutral-800">研修の進み</div>
         <div class="text-[12px] text-neutral-500 mt-0.5">営業解禁 ${cnt('cleared')}人 ・ 承認待ち ${cnt('pending')}人 ・ 研修中 ${cnt('in_training')}人 ・ 未解禁 ${cnt('locked')}人 ・ 停止中 ${cnt('suspended')}人</div>
-        ${stale ? `<div class="text-[12px] text-rose-600 font-semibold mt-1">3日以上動いていない人が ${stale}人います</div>` : ''}</div>
+        ${stale ? `<div class="text-[12px] text-rose-600 font-semibold mt-1">3日以上動いていない人が ${stale}人います</div>` : ''}
+        ${(d.questions && d.questions.lawUnverified) ? `<div class="text-[12px] text-amber-700 font-semibold mt-1">安全・法令の問題で、まだ人が中身を読んでいないものが ${d.questions.lawUnverified}/${d.questions.lawTotal}問あります</div>` : ''}</div>
       <div class="flex gap-2 flex-wrap">
         ${[['idle', '止まっている順'], ['status', '状態順'], ['name', '氏名順']].map(([k, l]) => `<button onclick="traSort('${k}')" class="px-3 py-1.5 rounded-lg border text-[12.5px] ${SORT === k ? 'bg-emerald-600 text-white border-emerald-600' : 'border-neutral-300 text-neutral-700'}">${l}</button>`).join('')}
         <button onclick="traCsv()" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 text-[12.5px]">CSVで出す</button>
@@ -3677,7 +3734,7 @@ function foStat(label, val, unit) {
   return `<div><div class="muted" style="font-size:11px">${label}</div><div style="font-size:22px;font-weight:700;color:var(--text)" class="num">${val}<span class="muted" style="font-size:12px;font-weight:500;margin-left:2px">${unit || ''}</span></div></div>`;
 }
 function foPost(id, title, body) {
-  const reacts = ['称賛', 'ナイスアクション', '学びになった'].map(r =>
+  const reacts = ['称賛', '良い動き', '学びになった'].map(r =>
     `<button class="fo-btn ghost" style="padding:6px 12px;font-size:12px" onclick="${id ? `doReact('${id}','${r}')` : `foReact(this,'${r}')`}">${r}</button>`).join('');
   return `<div class="fo-card" style="padding:16px">
     <div style="display:flex;gap:10px;align-items:center">
@@ -4037,6 +4094,7 @@ const CATNAME = {
   D_system: '制度と電気料金', E_economics: '経済性', F_compliance: '法令順守', G_history: '業界と制度の歴史',
 };
 async function trStudy(step) {
+  trHero(false);
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
   wrap.innerHTML = `<div class="fo-card muted" style="padding:20px">教材を開いています…</div>`;
@@ -4096,9 +4154,26 @@ async function trStudy(step) {
 async function trAsk(kind) {
   const body = prompt(`${kind}\n\n困っていることを書いてください。担当者に届きます。`, '');
   if (body == null || !body.trim()) return;
-  try { const r = await API.trainingAsk(kind, body); alert(r.ok ? '送りました。担当者が確認します。' : (r.why || '送れませんでした')); }
-  catch (e) { alert(e.message); }
+  try {
+    const r = await API.trainingAsk(kind, body);
+    if (!r.ok) { alert(r.why || '送れませんでした'); return; }
+    // 送ったあと何も出ず、届いたか分からなかった。画面にも残す。
+    trAskSent(body.trim());
+  } catch (e) { alert(e.message); }
 }
+function trAskSent(body) {
+  const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
+  const wrap = document.getElementById('trWrap'); if (!wrap) { alert('送りました。担当者が確認します。'); return; }
+  const el = document.createElement('div');
+  el.setAttribute('role', 'status');
+  el.style.cssText = 'margin:12px 0;padding:13px 15px;border:1px solid var(--primary);border-radius:12px;background:var(--primary-soft)';
+  el.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:var(--primary)">担当者に送りました</div>
+    <div style="font-size:12.5px;color:var(--text);margin-top:4px;line-height:1.8">${esc(body).slice(0, 200)}</div>
+    <div class="muted" style="font-size:11.5px;margin-top:4px">返事が来ると、研修トップの「あなたが送った質問」に出ます。待っている間も教材は進められます。</div>`;
+  wrap.prepend(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+window.trAskSent = trAskSent;
 
 /* 新人からの質問（owner）。受け取りっぱなしにしない。 */
 async function loadAsks() {
@@ -4161,8 +4236,13 @@ async function loadInvite() {
     <div class="flex gap-2 mt-3 flex-wrap">
       <input id="invName" placeholder="氏名（例：田中 翔）" class="flex-1 min-w-[180px] border border-neutral-300 rounded-lg px-3 py-2 text-[13px]">
       <input id="invCorp" placeholder="会社・エリア（任意）" class="w-[180px] border border-neutral-300 rounded-lg px-3 py-2 text-[13px]">
+      <select id="invKind" class="w-[190px] border border-neutral-300 rounded-lg px-3 py-2 text-[13px]">
+        <option value="new">新人（はじめから）</option>
+        <option value="review">経験者の立て直し</option>
+      </select>
       <button onclick="traInvite()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-[13px] font-semibold">リンクを出す</button>
     </div>
+    <div class="text-[11.5px] text-neutral-500 mt-1.5">研修の中身と合否は同じです。「経験者の立て直し」を選ぶと、画面の言い回しが変わり、教材を飛ばしてテストから受けられるようになります。</div>
     <div id="invOut" class="mt-3"></div>
 
     <div class="mt-5 border-t border-neutral-200 pt-3">
@@ -4184,10 +4264,11 @@ async function loadInvite() {
 async function traInvite() {
   const name = (document.getElementById('invName') || {}).value || '';
   const corp = (document.getElementById('invCorp') || {}).value || '';
+  const kind = (document.getElementById('invKind') || {}).value || 'new';
   const out = document.getElementById('invOut');
   if (!String(name).trim()) { if (out) out.innerHTML = '<div class="text-[12.5px] text-rose-600">氏名を入れてください。</div>'; return; }
   if (out) out.innerHTML = '<div class="text-[12.5px] text-neutral-500">出しています…</div>';
-  let r; try { r = await API.inviteOne(name, corp); } catch (e) { r = { ok: false, why: e.message }; }
+  let r; try { r = await API.inviteOne(name, corp, kind); } catch (e) { r = { ok: false, why: e.message }; }
   if (!r.ok) { if (out) out.innerHTML = `<div class="text-[12.5px] text-rose-600">${String(r.why || '出せませんでした').replace(/</g, '&lt;')}</div>`; return; }
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   const card = `<div class="p-3 rounded-lg border border-emerald-300 bg-emerald-50">
@@ -4592,6 +4673,7 @@ function lsEsc(t) { return String(t == null ? '' : t).replace(/</g, '&lt;'); }
 function lsEm(t) { return lsEsc(t).replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--text)">$1</b>'); }
 
 async function trLesson(code) {
+  trHero(false);
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
   wrap.innerHTML = `<div class="fo-card muted" style="padding:20px" role="status">開いています…</div>`;
   let d; try { d = await API.trainingLesson(code); }
@@ -4613,7 +4695,7 @@ function lsBody(text) {
   const rest = t.slice(cut.length);
   return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(cut)}</div>
     <details style="margin-top:4px">
-      <summary style="font-size:12.5px;color:var(--primary);font-weight:600;cursor:pointer;padding:6px 0;min-height:32px;list-style:none">くわしく読む</summary>
+      <summary style="font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;padding:12px 0;min-height:44px;display:flex;align-items:center;list-style:none">くわしく読む</summary>
       <div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:4px">${lsEm(rest)}</div>
     </details>`;
 }
@@ -4623,7 +4705,8 @@ function lsRender() {
   const d = LS.data;
 
   const videos = (d.videos || []).length ? `<section aria-label="動画で見る" style="margin-top:20px">
-      <h3 style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">動画で見る</h3>
+      <h3 style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">動画で見る（任意）</h3>
+      <div class="muted" style="font-size:12px;margin-top:3px;line-height:1.7">動画は参考です。上の「読む目安」の時間には含んでいません。見なくても確認問題は解けます。</div>
       ${(d.videos || []).map(v => `<div style="margin-top:10px">
         ${v.title ? `<div style="font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:5px">${lsEsc(v.title)}</div>` : ''}
         ${v.noEmbed
@@ -4656,7 +4739,7 @@ function lsRender() {
 
   wrap.innerHTML = `<div class="fo-card" style="padding:20px">
     <button onclick="trStudy(${d.step})" aria-label="教材の目次に戻る"
-      style="padding:8px 13px;min-height:38px;font-size:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">← 教材の目次へ</button>
+      style="padding:11px 15px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">← 教材の目次へ</button>
 
     <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:12px 0 0;line-height:1.45">${lsEsc(d.title)}</h2>
     <div class="muted" style="font-size:11.5px;margin-top:4px">読む目安 約${d.minutes || 3}分　・　確認問題 ${(d.quiz || []).length}問</div>
@@ -4937,20 +5020,21 @@ function lsQuizRender() {
   const left = total - LS.idx;
   box.innerHTML = `<section aria-label="確認問題" style="border:1px solid var(--primary);border-radius:14px;padding:16px;background:var(--surface)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <div style="font-size:12px;font-weight:700;color:var(--text)">確認問題　${LS.idx + 1} / ${total}</div>
+      <h2 style="font-size:13px;font-weight:700;color:var(--text);margin:0">確認問題　${LS.idx + 1} / ${total}</h2>
       <div style="display:flex;gap:6px;align-items:center">
         ${LS.streak >= 2 ? `<span style="font-size:10.5px;font-weight:700;color:var(--on-primary,#fff);background:var(--primary);border-radius:999px;padding:3px 9px">${LS.streak}問 連続正解</span>` : ''}
         <span class="muted" style="font-size:10.5px;border:1px solid var(--border);border-radius:999px;padding:2px 8px">練習・成績に残りません</span>
       </div>
     </div>
-    <div class="fo-bar" style="height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden">
+    <div class="fo-bar" role="progressbar" aria-label="確認問題の進み" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${LS.idx}"
+      style="height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden">
       <i style="background:var(--primary);width:${Math.round(LS.idx / total * 100)}%"></i></div>
-    <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:14px;line-height:1.75">${lsEsc(q.question)}</div>
-    <div role="group" aria-label="選択肢" style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
-      ${q.choices.map((ch, i) => `<button class="q-choice" onclick="lsAnswer(${i})"
-        style="text-align:left;padding:13px 15px;min-height:50px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;line-height:1.6">${lsEsc(ch)}</button>`).join('')}
+    <div id="lsQText" style="font-size:15.5px;font-weight:600;color:var(--text);margin-top:14px;line-height:1.75">${lsEsc(q.question)}</div>
+    <div role="radiogroup" aria-labelledby="lsQText" style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      ${q.choices.map((ch, i) => `<button class="q-choice" role="radio" aria-checked="false" onclick="lsAnswer(${i})"
+        style="text-align:left;padding:13px 15px;min-height:50px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:14.5px;cursor:pointer;line-height:1.6">${lsEsc(ch)}</button>`).join('')}
     </div>
-    <div class="muted" style="font-size:11px;margin-top:10px">残り ${left}問</div>
+    <div class="muted" style="font-size:12px;margin-top:10px">残り ${left}問</div>
   </section>`;
 }
 
@@ -5050,11 +5134,13 @@ async function lsQuizFinish() {
         ? { label: 'この段のテストを受ける', fn: `nav('training')`, note: 'この段の教材は全部読み終わりました' }
         : r.next ? { label: `第${r.next.no}章にすすむ・約${r.next.minutes}分`, fn: `trLesson('${r.next.code}')`, note: lsEsc(r.next.title) }
                  : { label: '研修トップへ', fn: `nav('training')`, note: '' })
-    : { label: 'もう一度この章を確認する', fn: `lsStartQuiz()`, note: '間違えたところを読み直してから、もう一度' };
+    : { label: '教材を読み直す', fn: `trLesson('${r.code || LS.code}')`, note: '間違えたところを読み直してから、もう一度', sub: { label: 'そのまま確認問題をやり直す', fn: 'lsStartQuiz()' } };
   const say = r.allCorrect ? 'ここは大丈夫です。玄関で言えるかどうかは、また別です。'
     : ngList.length === 1 ? 'あと1つ。そこだけ潰せば通ります。'
     : `${ngList.length}つ残っています。読み直してからもう一度。`;
 
+  // 落とした数だけ本文が伸びて、次の行動が画面のずっと下になる。上にも同じボタンを置く。
+  const topCta = `<button class="fo-btn" onclick="${next.fn}" style="margin-top:12px;width:100%;min-height:48px;font-size:14.5px;font-weight:700">${lsEsc(next.label)}</button>`;
   box.innerHTML = `<section aria-label="確認問題の結果" style="border:1px solid ${r.allCorrect ? 'var(--primary)' : '#f59e0b'};border-radius:14px;padding:16px;background:var(--surface)">
     <div style="display:flex;align-items:center;gap:8px">
       <span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:${r.allCorrect ? 'var(--primary)' : '#f59e0b'}">${r.allCorrect ? '✓' : '！'}</span>
@@ -5070,8 +5156,10 @@ async function lsQuizFinish() {
         : '<div class="muted" style="font-size:12.5px;margin-top:4px">まだありません</div>'}
     </div>
 
+    ${ngList.length >= 3 ? topCta : ''}
+
     ${ngList.length ? `<div style="margin-top:14px">
-      <div style="font-size:12px;font-weight:700;color:#b45309">まだ言えないこと　${ngList.length}件</div>
+      <div style="font-size:12.5px;font-weight:700;color:#b45309">まだ言えないこと　${ngList.length}件</div>
       ${ngList.map(x => `<div style="margin-top:8px;padding:11px 13px;border-left:3px solid #f59e0b;background:var(--surface-2);border-radius:0 10px 10px 0">
         ${x.question ? `<div style="font-size:12.5px;font-weight:700;color:var(--text);line-height:1.7">${lsEsc(x.question)}</div>` : ''}
         <div style="font-size:13px;color:var(--text);margin-top:4px"><b>正しくは：</b>${lsEsc(x.answer)}</div>
@@ -5093,7 +5181,8 @@ async function lsQuizFinish() {
       <div style="font-size:12px;font-weight:700;color:var(--muted)">次の行動</div>
       ${next.note ? `<div class="muted" style="font-size:12px;margin-top:3px">${next.note}</div>` : ''}
       <button class="fo-btn" onclick="${next.fn}" style="margin-top:9px;width:100%;min-height:48px;font-size:14.5px;font-weight:700">${lsEsc(next.label)}</button>
-      <button onclick="trStudy(${LS.data.step})" style="margin-top:8px;width:100%;min-height:42px;font-size:12.5px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer">教材の目次へ</button>
+      ${next.sub ? `<button onclick="${next.sub.fn}" style="margin-top:8px;width:100%;min-height:46px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">${lsEsc(next.sub.label)}</button>` : ''}
+      <button onclick="trStudy(${LS.data.step})" style="margin-top:8px;width:100%;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer">教材の目次へ</button>
     </div>
     <div class="muted" style="font-size:10.5px;margin-top:10px;text-align:center">ここは練習です。STEP1〜4の合否と営業解禁には影響しません。</div>
   </section>`;

@@ -160,7 +160,7 @@ function currentUser(req) {
   const s = verifySession(parseCookies(req)[COOKIE]);
   if (!s) return null;
   const u = getDb().users[s.username];
-  return u ? { username: u.username, name: u.name, role: u.role, repId: u.repId, corp: u.corp || null, viaPortal: !!u.viaPortal } : null;
+  return u ? { username: u.username, name: u.name, role: u.role, repId: u.repId, corp: u.corp || null, viaPortal: !!u.viaPortal, trainKind: u.trainKind || 'new' } : null;
 }
 // LINEコールバックURL（未設定ならリクエストのホストから組み立て）
 function lineCallback(req) {
@@ -238,6 +238,8 @@ function userFromRk(rk) {
     db.users[uname] = user; save();
   } else if (user.pending) { user.pending = false; save(); }   // ポータル経由なら承認待ちを解除
   if (rk.corp && user.corp !== rk.corp) { user.corp = rk.corp; save(); }   // 所属会社をポータル値で更新
+  // 新人か、経験者の立て直しか。画面の言い回しだけが変わる（研修の中身と合否は同じ）
+  if (rk.kind && user.trainKind !== rk.kind) { user.trainKind = rk.kind; save(); }
   // cyzen行動量を出せるよう、repId(=cyzenコード)を氏名から補完する
   if (!user.repId) { const code = cyzen.codeByName(user.name); if (code) { user.repId = code; save(); } }
   return user;
@@ -1082,7 +1084,7 @@ const server = createServer(async (req, res) => {
         const cfg = invite.config();
         if (!cfg.ready) return json(res, 200, { ok: false, why: '招待リンクを出せません。RUMINA_SSO_SECRET と PUBLIC_URL が要ります。' });
         const corp = String(b.corp || '').trim() || null;
-        const url2 = invite.issue({ name, corp });
+        const url2 = invite.issue({ name, corp, kind: b.kind === 'review' ? 'review' : 'new' });
         invite.record(meN.username, [{ name, corp }]);
         training.audit(meN.username, null, 'invite', { name, corp });
         return json(res, 200, { ok: true, name, corp, url: url2, days: cfg.days });
