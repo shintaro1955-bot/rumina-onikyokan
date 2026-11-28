@@ -15,7 +15,9 @@
     --text:#1D1C1D; --muted:#616061; --border:#E4E6E8;
     /* サイドバーは本文と別の面にする（Slackのように、道具の側と中身の側を分ける） */
     --side:#F2F2F3; --side-text:#454345; --side-hover:#E7E7E8;
-    --primary:#118A55; --primary-hover:#0C7044; --primary-soft:#E8F7EF;
+    /* 白文字を乗せても、淡緑の上に置いても 4.5:1 を超える濃さ（#118A55 は 4.38 で足りなかった） */
+    --primary:#0F7F4E; --primary-hover:#0C7044; --primary-soft:#E8F7EF; --on-primary:#FFFFFF;
+    --notice-bg:#FFFBEB; --notice-border:#FCD34D; --notice-text:#92400E;
     --info:#2878D0; --warning:#F59E0B; --danger:#D92D20;
     --r-card:10px; --r-btn:8px;
     /* 影で浮かせない。面の色と1本の境界線で分ける。 */
@@ -24,9 +26,14 @@
   }
   :root[data-theme='dark']{
     --bg:#1A1D21; --surface:#222529; --surface-2:#27292D;
-    --text:#D1D2D3; --muted:#9A9B9E; --border:#35373B;
+    --text:#D1D2D3; --muted:#A8AAAD; --border:#35373B;
     --side:#1A1D21; --side-text:#BCBDBE; --side-hover:#2C2D30;
     --primary:#2AD889; --primary-hover:#4BE6A0; --primary-soft:#153D2A;
+    /* 明るい緑の上は白文字だと 1.86:1 しかない。濃い緑の文字にして 7.8:1 にする */
+    --on-primary:#06301F;
+    --danger:#FB7185; --warning:#FBBF24;
+    /* 暗い画面に明るい黄色の板が1枚だけ残ると、設問より目立ってしまう */
+    --notice-bg:#2E2616; --notice-border:#6B5420; --notice-text:#FBBF24;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.4);
   }
   *{scrollbar-width:thin}
@@ -59,13 +66,17 @@
   .fo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card)}
   .fo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:9px 16px;border-radius:var(--r-btn);font-size:14px;font-weight:600;cursor:pointer;
-    background:var(--primary);color:#fff;border:1px solid transparent;transition:background .15s,transform .1s}
+    background:var(--primary);color:var(--on-primary,#fff);border:1px solid transparent;transition:background .15s,transform .1s}
   .fo-btn:hover{background:var(--primary-hover)}
   .fo-btn:active{transform:translateY(1px)}
   .fo-btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
   .fo-btn.ghost:hover{background:var(--surface-2)}
   .fo-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
     font-size:12px;font-weight:600;background:var(--primary-soft);color:var(--primary);border:1px solid transparent}
+  /* 図は幅100%だと560の座標系が390px幅で0.52倍に潰れ、中の13pxが実効6.8pxになる。
+     最低幅を持たせて原寸に近づけ、はみ出す分は枠の中で横に送る。 */
+  .ls-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ls-fig svg{min-width:520px}
   .muted{color:var(--muted)}
   .num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
 
@@ -173,7 +184,7 @@
     font-size:14px;font-weight:500;color:var(--side-text);background:transparent;border:0;cursor:pointer;
     transition:background-color .1s ease,color .1s ease;line-height:1.35}
   .lb-item:hover{background:var(--side-hover);color:var(--text)}
-  .lb-item.nav-active{background:var(--primary);color:#fff;font-weight:600}
+  .lb-item.nav-active{background:var(--primary);color:var(--on-primary,#fff);font-weight:600}
   .lb-item.nav-active svg{opacity:.95}
   .lb-item svg{opacity:.65}
   .lb-item:hover svg{opacity:.85}
