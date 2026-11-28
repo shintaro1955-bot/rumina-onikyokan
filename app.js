@@ -3448,7 +3448,8 @@ async function loadTrainingAdmin() {
       <div><div class="font-semibold text-neutral-800">研修の進み</div>
         <div class="text-[12px] text-neutral-500 mt-0.5">営業解禁 ${cnt('cleared')}人 ・ 承認待ち ${cnt('pending')}人 ・ 研修中 ${cnt('in_training')}人 ・ 未解禁 ${cnt('locked')}人 ・ 停止中 ${cnt('suspended')}人</div>
         ${stale ? `<div class="text-[12px] text-rose-600 font-semibold mt-1">3日以上動いていない人が ${stale}人います</div>` : ''}
-        ${(d.questions && d.questions.lawUnverified) ? `<div class="text-[12px] text-amber-700 font-semibold mt-1">安全・法令の問題で、まだ人が中身を読んでいないものが ${d.questions.lawUnverified}/${d.questions.lawTotal}問あります</div>` : ''}</div>
+        ${(d.questions && d.questions.lawUnverified) ? `<div class="text-[12px] text-amber-700 font-semibold mt-1">安全・法令の問題で、まだ人が中身を読んでいないものが ${d.questions.lawUnverified}/${d.questions.lawTotal}問あります</div>` : ''}
+        <div id="traAi" class="text-[12px] mt-1"></div></div>
       <div class="flex gap-2 flex-wrap">
         ${[['idle', '止まっている順'], ['status', '状態順'], ['name', '氏名順']].map(([k, l]) => `<button onclick="traSort('${k}')" class="px-3 py-1.5 rounded-lg border text-[12.5px] ${SORT === k ? 'bg-emerald-600 text-white border-emerald-600' : 'border-neutral-300 text-neutral-700'}">${l}</button>`).join('')}
         <button onclick="traCsv()" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 text-[12.5px]">CSVで出す</button>
@@ -3464,6 +3465,7 @@ async function loadTrainingAdmin() {
       <tbody>${tr || '<tr><td class="px-3 py-4 text-neutral-500" colspan="7">対象者がいません。</td></tr>'}</tbody></table></div>
   </div>`);
   window.__traRows = rows;
+  loadAiState();
   loadTrainingQuestions();
   loadTrainingAudit();
 }
@@ -3594,6 +3596,28 @@ async function loadTrainingAudit() {
     <div class="overflow-x-auto mt-3 max-h-[320px] overflow-y-auto"><table class="w-full text-[13px] min-w-[560px]"><tbody>${rows || '<tr><td class="px-3 py-3 text-neutral-500">まだ記録がありません。</td></tr>'}</tbody></table></div>
   </div>`);
 }
+
+/* AIが使えるかを管理画面に出す。残高を足したら、ここから待たずに確かめ直せる。 */
+async function loadAiState(recheck) {
+  const box = document.getElementById('traAi'); if (!box) return;
+  const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
+  if (recheck) box.innerHTML = '<span class="text-neutral-500">確かめています…</span>';
+  let h;
+  try {
+    if (recheck) { await API.aiRecheck(); }
+    h = await API.health();
+  } catch (e) { box.innerHTML = ''; return; }
+  const se = (h.sensei || {}).grader || {};
+  const or = (h.oral || {}).grader || {};
+  const ok = se.ok !== false && or.ok !== false;
+  box.innerHTML = ok
+    ? `<span class="text-emerald-700 font-semibold">AI先生と口頭試問は使えます</span>
+       <button onclick="loadAiState(true)" class="ml-2 px-2 py-0.5 rounded border border-neutral-200 text-[11.5px] text-neutral-600">確かめ直す</button>`
+    : `<span class="text-rose-600 font-semibold">AIがいま使えません</span>
+       <span class="text-neutral-600">　${esc(String(se.why || or.why || '').slice(0, 90))}</span>
+       <button onclick="loadAiState(true)" class="ml-2 px-2 py-0.5 rounded border border-neutral-200 text-[11.5px] text-neutral-600">確かめ直す</button>`;
+}
+window.loadAiState = loadAiState;
 
 function traSort(k) { window.__traSort = k; loadTrainingAdmin(); }
 window.traSort = traSort;

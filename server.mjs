@@ -932,6 +932,12 @@ const server = createServer(async (req, res) => {
         return json(res, 200, sensei.report(meS.username, String(b.id || ''), String(b.why || '')));
       }
       /* 誤り報告の一覧・既読（owner専用） */
+      /* AIがいま使えるかを、その場で確かめ直す（残高を足した直後など）。 */
+      if (path === '/api/training/ai-recheck' && req.method === 'POST') {
+        const meR = currentUser(req); if (!meR || meR.role !== 'owner') return json(res, 401, { error: '管理者のみ利用できます' });
+        const [a1, a2] = await Promise.all([sensei.recheck(), oral.recheck()]);
+        return json(res, 200, { ok: true, sensei: a1, oral: a2 });
+      }
       if (path === '/api/training/sensei/reports' && req.method === 'GET') {
         const meS = currentUser(req); if (!meS || meS.role !== 'owner') return json(res, 401, { error: '管理者のみ利用できます' });
         return json(res, 200, { items: sensei.reports(false) });
