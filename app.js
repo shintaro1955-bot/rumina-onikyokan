@@ -2281,7 +2281,7 @@ function todayCard(d) {
 
   return `<section aria-labelledby="todayHead" style="margin-top:14px;padding:18px;border:1px solid var(--primary);border-radius:14px;background:var(--primary-soft)">
     <div style="display:flex;align-items:center;gap:8px">
-      <span style="font-size:10.5px;font-weight:700;color:#fff;background:var(--primary);padding:3px 9px;border-radius:999px">今日やること</span>
+      <span style="font-size:10.5px;font-weight:700;color:var(--on-primary,#fff);background:var(--primary);padding:3px 9px;border-radius:999px">今日やること</span>
       <span class="muted" style="font-size:11.5px;font-weight:700">${esc(kind)}</span>
     </div>
     <h2 id="todayHead" style="font-size:17px;font-weight:700;color:var(--text);margin:9px 0 0;line-height:1.55">${esc(goal)}</h2>
@@ -2524,7 +2524,7 @@ async function loadTodayFocus() {
     const f = g.focus;
     const rungAction = (f && f.rung === '行動量')
       ? `<button onclick="nav('field')" style="flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;cursor:pointer">1日を振り返る</button>`
-      : `<button onclick="${drill ? 'startTalkDrill(window.__todayDrill)' : "nav('roleplay')"}" style="flex:none;padding:8px 16px;border-radius:999px;border:0;background:var(--primary);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer">${drill ? 'この課題でロープレ' : 'ロープレで練習'}</button>`;
+      : `<button onclick="${drill ? 'startTalkDrill(window.__todayDrill)' : "nav('roleplay')"}" style="flex:none;padding:8px 16px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary,#fff);font-size:12.5px;font-weight:700;cursor:pointer">${drill ? 'この課題でロープレ' : 'ロープレで練習'}</button>`;
     if (drill) window.__todayDrill = drill;
 
     board = `<div style="max-width:680px;margin:16px auto 0">
@@ -2549,7 +2549,7 @@ async function loadTodayFocus() {
   }
 
   const chip = (label, onclick) => `<button onclick="${onclick}" style="flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer">${label}</button>`;
-  const primary = (label, onclick) => `<button onclick="${onclick}" style="flex:none;padding:11px 22px;border-radius:999px;border:0;background:var(--primary);color:#fff;font-size:14px;font-weight:700;cursor:pointer">${label}</button>`;
+  const primary = (label, onclick) => `<button onclick="${onclick}" style="flex:none;padding:11px 22px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary,#fff);font-size:14px;font-weight:700;cursor:pointer">${label}</button>`;
 
   let head, sub, actions;
   if (done) {
@@ -4600,7 +4600,7 @@ function lsRender() {
   const secs = (d.sections || []).map((s, i) => `
     <section style="margin-top:22px">
       <h3 style="font-size:15px;font-weight:700;color:var(--text);line-height:1.5;margin:0">${i + 1}　${lsEsc(s.h)}</h3>
-      ${s.figure && FIGURES[s.figure] ? `<div role="img" aria-label="${lsEsc(s.h)}の図" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text);overflow-x:auto;-webkit-overflow-scrolling:touch">${FIGURES[s.figure]()}</div>` : ''}
+      ${s.figure && FIGURES[s.figure] ? `<div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>` : ''}
       ${lsBody(s.body)}
       ${s.talk ? `<div style="margin-top:12px;padding:12px 14px;border-left:3px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0">
         <div style="font-size:11px;font-weight:700;color:var(--primary)">具体例　現場での言い方</div>
@@ -4660,7 +4660,7 @@ function lsSenseiBox() {
   box.innerHTML = `<section aria-labelledby="senseiHead" style="border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--surface-2)">
     <h3 id="senseiHead" style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">AI先生に聞く</h3>
     <div class="muted" style="font-size:11.5px;margin-top:3px;line-height:1.7">この章と、根拠になっている資料の範囲で答えます。ここでのやり取りは練習です。試験の合否や営業解禁には影響しません。</div>
-    ${off ? `<div role="status" style="margin-top:12px;padding:12px 13px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;font-size:12.5px;line-height:1.8;color:#92400e">
+    ${off ? `<div role="status" style="margin-top:12px;padding:12px 13px;border:1px solid var(--notice-border,#fcd34d);border-radius:10px;background:var(--notice-bg,#fffbeb);font-size:12.5px;line-height:1.8;color:var(--notice-text,#92400e)">
         <b>AI先生はいま使えません。</b>　${lsEsc(window.__senseiWhy || 'AIの接続が設定されていません。')}<br>
         教材と確認問題はそのまま使えます。分からないところは「人に質問する」から送ってください。
       </div>`
@@ -4668,7 +4668,7 @@ function lsSenseiBox() {
         ${SENSEI_MODES.map(m => `<button onclick="lsSensei('${m.key}')" aria-label="${lsEsc(m.label)}。${lsEsc(m.hint)}"
           style="text-align:left;padding:11px 12px;min-height:62px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer">
           <span style="display:flex;align-items:center;gap:6px">
-            <span aria-hidden="true" style="flex:none;width:19px;height:19px;border-radius:5px;background:var(--primary);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center">${m.icon}</span>
+            <span aria-hidden="true" style="flex:none;width:19px;height:19px;border-radius:5px;background:var(--primary);color:var(--on-primary,#fff);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center">${m.icon}</span>
             <span style="font-size:12.5px;font-weight:700">${lsEsc(m.label)}</span></span>
           <span style="display:block;font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5">${lsEsc(m.hint)}</span>
         </button>`).join('')}
@@ -4704,7 +4704,7 @@ async function lsSensei(mode) {
 function lsSenseiShow(r) {
   const out = document.getElementById('lsSenseiOut'); if (!out) return;
   if (!r.ok) {
-    out.innerHTML = `<div role="alert" style="margin-top:12px;padding:12px 13px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;font-size:12.5px;line-height:1.8;color:#92400e">
+    out.innerHTML = `<div role="alert" style="margin-top:12px;padding:12px 13px;border:1px solid var(--notice-border,#fcd34d);border-radius:10px;background:var(--notice-bg,#fffbeb);font-size:12.5px;line-height:1.8;color:var(--notice-text,#92400e)">
       <b>${lsEsc(r.why || 'AIにつながりませんでした')}</b><br>
       教材と確認問題はそのまま使えます。急ぐときは「人に質問する」から送ってください。</div>`;
     return;
@@ -4738,11 +4738,11 @@ function lsSenseiShow(r) {
 
   out.innerHTML = `<div style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)">
     <div style="display:flex;align-items:center;gap:7px">
-      <span aria-hidden="true" style="flex:none;width:20px;height:20px;border-radius:6px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">先</span>
+      <span aria-hidden="true" style="flex:none;width:20px;height:20px;border-radius:6px;background:var(--primary);color:var(--on-primary,#fff);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">先</span>
       <span style="font-size:12px;font-weight:700;color:var(--text)">${lsEsc(r.modeLabel || '')}</span>
       <span style="font-size:10.5px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 8px">練習</span>
     </div>
-    ${r.grounded === false ? `<div style="margin-top:10px;padding:10px 12px;border:1px solid #fcd34d;border-radius:9px;background:#fffbeb;font-size:12px;line-height:1.8;color:#92400e">
+    ${r.grounded === false ? `<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--notice-border,#fcd34d);border-radius:9px;background:var(--notice-bg,#fffbeb);font-size:12px;line-height:1.8;color:var(--notice-text,#92400e)">
       <b>この教材と資料には、答えの根拠が見つかりませんでした。</b>${r.confirmWith ? `<br>確認先：${lsEsc(r.confirmWith)}` : ''}</div>` : ''}
     <div style="font-size:13.5px;line-height:1.95;color:var(--text);margin-top:10px">${lsEsc(r.answer).replace(/\n/g, '<br>')}</div>
     ${qs}
@@ -4892,7 +4892,7 @@ function lsQuizRender() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div style="font-size:12px;font-weight:700;color:var(--text)">確認問題　${LS.idx + 1} / ${total}</div>
       <div style="display:flex;gap:6px;align-items:center">
-        ${LS.streak >= 2 ? `<span style="font-size:10.5px;font-weight:700;color:#fff;background:var(--primary);border-radius:999px;padding:3px 9px">${LS.streak}問 連続正解</span>` : ''}
+        ${LS.streak >= 2 ? `<span style="font-size:10.5px;font-weight:700;color:var(--on-primary,#fff);background:var(--primary);border-radius:999px;padding:3px 9px">${LS.streak}問 連続正解</span>` : ''}
         <span class="muted" style="font-size:10.5px;border:1px solid var(--border);border-radius:999px;padding:2px 8px">練習・成績に残りません</span>
       </div>
     </div>
@@ -4941,7 +4941,7 @@ function lsFeedback(q, chosen, r) {
       <span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:50%;background:${col};color:#fff;
         display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">${r.correct ? '✓' : '✕'}</span>
       <div style="font-size:17px;font-weight:700;color:${col}">${r.correct ? '正解' : '不正解'}</div>
-      ${LS.streak >= 2 ? `<span style="margin-left:auto;font-size:10.5px;font-weight:700;color:#fff;background:var(--primary);border-radius:999px;padding:3px 9px">${LS.streak}問 連続</span>` : ''}
+      ${LS.streak >= 2 ? `<span style="margin-left:auto;font-size:10.5px;font-weight:700;color:var(--on-primary,#fff);background:var(--primary);border-radius:999px;padding:3px 9px">${LS.streak}問 連続</span>` : ''}
     </div>
 
     <div style="margin-top:12px;padding:12px 13px;border-radius:10px;background:var(--surface-2)">
