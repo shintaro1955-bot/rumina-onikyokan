@@ -1445,6 +1445,13 @@ const server = createServer(async (req, res) => {
         if (!cyzen.ready()) return json(res, 200, { ready: false, rows: [] });
         return json(res, 200, { ready: true, rows: cyzen.apoStreaks() });
       }
+      // 連続成約記録（クローザー用。商談のあった日ベース）。
+      if (path === '/api/cyzen/close-streaks' && req.method === 'GET') {
+        const okCS = !!BOT_API_SECRET && url.searchParams.get('secret') === BOT_API_SECRET;
+        if (!okCS && !currentUser(req)) return json(res, 401, { error: 'ログイン、または合言葉(secret)が必要です' });
+        if (!cyzen.ready()) return json(res, 200, { ready: false, rows: [] });
+        return json(res, 200, { ready: true, rows: cyzen.closeStreaks() });
+      }
       if (path === '/api/cyzen/apo-days' && req.method === 'GET') {
         const okAD = !!BOT_API_SECRET && url.searchParams.get('secret') === BOT_API_SECRET;
         const meAD = okAD ? { role: 'bot' } : currentUser(req);
