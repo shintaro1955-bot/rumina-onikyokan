@@ -51,6 +51,8 @@ check('氏名からコードを引けない（SSOで紐付かない）', names.e
 const dates = [...new Set(cyzen.records().map(r => r.date))];
 check('日ごとの実績(dayFacts)に出ない', dates.every(d => cyzen.dayFacts(d).every(r => !codes.includes(r.code))));
 check('連続アポ記録に出ない', cyzen.apoStreaks().every(r => !codes.includes(r.code)));
+check('連続成約記録に出ない', cyzen.closeStreaks().every(r => !codes.includes(r.code)));
+check('連続成約記録は成約のあった日だけを数える', cyzen.closeStreaks().every(r => r.streak <= r.best && r.deals >= r.streak));
 check('氏名・コード・会社名のどれでも除外と判定', cyzen.isExcludedPerson({ name: '岩本 顕' }) && cyzen.isExcludedPerson({ code: '00-0326' }) && cyzen.isExcludedPerson({ corp: 'ｱﾌﾀｰﾎｰﾑ株式会社' }));
 const keep = [...users.values()].find(u => u.name);
 check('残る人は除外にならない', !cyzen.isExcludedPerson({ name: keep.name }), keep.name);
