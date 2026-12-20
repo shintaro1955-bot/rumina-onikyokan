@@ -80,6 +80,9 @@
      最低幅を持たせて原寸に近づけ、はみ出す分は枠の中で横に送る。 */
   .ls-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .ls-fig svg{min-width:520px}
+  /* 4コマは横に送らせない。送らないと見えないコマがあると、落ちが読めない */
+  .ls-fig.koma{overflow-x:visible}
+  .ls-fig.koma svg{min-width:0}
   :where(button,a,summary,[role=button],input,select,textarea):focus-visible{
     outline:3px solid var(--info);outline-offset:2px;border-radius:6px}
   .muted{color:var(--muted)}

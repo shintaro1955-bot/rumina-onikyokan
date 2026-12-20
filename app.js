@@ -4652,12 +4652,229 @@ const FIGURES = {
   // 屋根の方角と発電量
   roof: () => `<svg viewBox="0 0 560 210" width="100%" role="img" aria-label="屋根の方角と発電量の目安">
     <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">南面を100としたときの目安</text>
-    ${[['南', 100, '#0f7a45'], ['東・西', 85, '#4ade80'], ['北（低反射）', 75, '#f59e0b']]
+    ${[['南', 100, '#0f7a45'], ['東・西', 85, '#4ade80'], ['北', 0, '#f59e0b']]
       .map(([n, v, c], i) => `<text x="0" y="${52 + i * 46}" font-size="12.5" fill="currentColor" font-weight="700">${n}</text>
-        <rect x="120" y="${36 + i * 46}" width="${+v * 3.6}" height="24" rx="5" fill="${c}"/>
-        <text x="${126 + +v * 3.6}" y="${53 + i * 46}" font-size="12" fill="currentColor" font-weight="700">${v}%</text>`).join('')}
-    <text x="0" y="192" font-size="11.5" fill="currentColor" opacity=".75">「北は発電しない」は誤り。低反射（防眩）モジュールなら南の75%程度。夏は散乱光で北が伸びることもある。</text>
+        ${+v ? `<rect x="120" y="${36 + i * 46}" width="${+v * 3.6}" height="24" rx="5" fill="${c}"/>
+        <text x="${126 + +v * 3.6}" y="${53 + i * 46}" font-size="12" fill="currentColor" font-weight="700">${v}%</text>`
+             : `<text x="120" y="${53 + i * 46}" font-size="12" fill="currentColor" opacity=".7">南より落ちる（割合は現地で測る）</text>`}`).join('')}
+    <text x="0" y="192" font-size="11.5" fill="currentColor" opacity=".75">北は南より落ちる。どれだけ落ちるかは屋根の勾配と影で変わるので、現地で測ってから出す。</text>
     <text x="0" y="176" font-size="11.5" fill="currentColor" opacity=".75">角度は30度前後が目安。ただし最後は屋根の勾配・影・現地調査で決まる。</text>
+  </svg>`,
+
+  /* ---- ここから、商材知識の章（L2-15〜L2-20）の図 ----
+     作り方は上と同じ。色は currentColor を基本にして、明暗どちらのテーマでも読めるようにする。
+     文字は13px以上。390px幅では .ls-fig の最低幅520pxで原寸に近い大きさで出る。 */
+
+  // 4コマの共通部品。人は丸顔＋線の体。太線・ベタ塗りで、小さくても形が分かるようにする。
+  __koma: (panels) => {
+    const PW = 348, GAP = 10;
+    // コマの高さは中身で決める。固定にすると、短いコマに空きができて間延びする。
+    const ph = p => 44 + p.say.length * 17 + (p.note ? 22 : 0);
+    const face = (x, y, who) => {
+      const c = who === 'cust' ? '#94a3b8' : '#0f7a45';
+      return `<circle cx="${x}" cy="${y}" r="15" fill="${c}"/>
+        <circle cx="${x - 5}" cy="${y - 3}" r="2" fill="#fff"/><circle cx="${x + 5}" cy="${y - 3}" r="2" fill="#fff"/>
+        <path d="M${x - 6} ${y + 6} q6 5 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M${x} ${y + 16} v14 M${x - 11} ${y + 22} h22" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
+    };
+    const bubble = (x, y, w, lines, tail) => `
+      <rect x="${x}" y="${y}" width="${w}" height="${18 + lines.length * 17}" rx="9" fill="var(--surface)" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+      <path d="${tail}" fill="var(--surface)" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+      ${lines.map((t, i) => `<text x="${x + 11}" y="${y + 21 + i * 17}" font-size="13" fill="currentColor">${t}</text>`).join('')}`;
+    // 1列に縦積み。2列にすると390pxの画面で右の列が隠れ、オチが見えなくなる。
+    let oy = 0;
+    return panels.map((p, i) => {
+      const H = ph(p), y = oy; oy += H + GAP;
+      return `<g transform="translate(0,${y})">
+        <rect x="0" y="0" width="${PW}" height="${H}" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+        <text x="11" y="20" font-size="13" fill="currentColor" opacity=".55" font-weight="700">${i + 1}</text>
+        ${p.who ? face(p.who === 'cust' ? PW - 30 : 30, 46, p.who) : ''}
+        ${bubble(p.who === 'cust' ? 12 : 56, 24, PW - 68, p.say,
+          p.who === 'cust' ? `M${PW - 68} 44 l13 7 l-13 4 z` : `M56 44 l-13 7 l13 4 z`)}
+        ${p.note ? `<text x="11" y="${H - 11}" font-size="12" fill="${p.bad ? '#e11d48' : '#0f7a45'}" font-weight="700">${p.note}</text>` : ''}
+      </g>`;
+    }).join('');
+  },
+
+  // kW と kWh。混ぜると全部ずれるので、最初に分ける
+  kwkwh: () => `<svg viewBox="0 0 560 196" width="100%" role="img" aria-label="kWは力の大きさ、kWhは量">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">ここを混ぜると、設備の話と発電量の話がすり替わる</text>
+    <g>
+      <rect x="0" y="28" width="266" height="76" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+      <text x="16" y="56" font-size="20" font-weight="700" fill="#0f7a45">kW</text>
+      <text x="76" y="56" font-size="14" font-weight="700" fill="currentColor">力の大きさ</text>
+      <text x="16" y="82" font-size="13" fill="currentColor" opacity=".8">パネルの容量。「5kWのパネル」は設備の大きさ</text>
+    </g>
+    <g>
+      <rect x="294" y="28" width="266" height="76" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+      <text x="310" y="56" font-size="20" font-weight="700" fill="#2878d0">kWh</text>
+      <text x="382" y="56" font-size="14" font-weight="700" fill="currentColor">量</text>
+      <text x="310" y="82" font-size="13" fill="currentColor" opacity=".8">発電した量。蓄電池にためられる量</text>
+    </g>
+    <text x="0" y="132" font-size="13.5" fill="currentColor" font-weight="700">例：5kWのパネルで、年に5,000〜6,000kWh が目安</text>
+    <text x="0" y="156" font-size="13" fill="currentColor" opacity=".8">蛇口の太さが kW、バケツに溜まった水が kWh。</text>
+    <text x="0" y="180" font-size="13" fill="#e11d48" font-weight="700">「5kWってどれくらい減る？」に、量の話で即答しないこと。</text>
+  </svg>`,
+
+  // 直流→交流。変換で数%落ちる
+  dcac: () => `<svg viewBox="0 0 560 170" width="100%" role="img" aria-label="パネルは直流、家は交流。パワコンで変換し数パーセント失われる">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">カタログの発電量が、この損失を見込んだ数字かどうかを確認する</text>
+    ${[['パネル', '直流 DC', 0, '#0f7a45'], ['パワコン', '変換', 200, '#2878d0'], ['家の中', '交流 AC', 400, '#0f7a45']]
+      .map(([t, s2, x, c]) => `<rect x="${x}" y="30" width="160" height="62" rx="10" fill="var(--surface-2)" stroke="${c}" stroke-width="1.5"/>
+        <text x="${+x + 80}" y="56" font-size="14" font-weight="700" fill="currentColor" text-anchor="middle">${t}</text>
+        <text x="${+x + 80}" y="78" font-size="13" fill="${c}" font-weight="700" text-anchor="middle">${s2}</text>`).join('')}
+    ${[160, 360].map(x => `<path d="M${x} 61 h34 l-7 -6 m7 6 l-7 6" stroke="currentColor" stroke-width="2" fill="none" stroke-opacity=".6"/>`).join('')}
+    <text x="280" y="118" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">ここで数%が失われる（変換効率はおおむね95%前後）</text>
+    <text x="0" y="150" font-size="13" fill="currentColor" opacity=".8">パネルがつくるのは直流。家で使うのは交流。だから間にパワコンが要る。</text>
+  </svg>`,
+
+  // 日照時間と日射量
+  nissha: () => `<svg viewBox="0 0 560 176" width="100%" role="img" aria-label="日照時間と日射量の違い">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">発電量に効くのは、長さではなく強さ</text>
+    <rect x="0" y="28" width="266" height="96" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+    <text x="16" y="54" font-size="14" font-weight="700" fill="currentColor">日照時間</text>
+    <text x="16" y="78" font-size="13" fill="currentColor" opacity=".8">日が照った「長さ」</text>
+    <rect x="16" y="92" width="200" height="12" rx="6" fill="#94a3b8"/>
+    <rect x="294" y="28" width="266" height="96" rx="10" fill="var(--surface-2)" stroke="#0f7a45" stroke-width="1.5"/>
+    <text x="310" y="54" font-size="14" font-weight="700" fill="currentColor">日射量</text>
+    <text x="310" y="78" font-size="13" fill="currentColor" opacity=".8">降り注いだエネルギーの「量」</text>
+    <rect x="310" y="92" width="120" height="12" rx="6" fill="#0f7a45"/>
+    <rect x="310" y="92" width="120" height="12" rx="6" fill="#0f7a45" opacity=".4" transform="translate(126,0)"/>
+    <text x="0" y="150" font-size="13" fill="currentColor" opacity=".85">日照時間が長くても、弱い光なら発電量は伸びない。</text>
+    <text x="0" y="170" font-size="13" fill="#e11d48" font-weight="700">「うちは日当たりがいい」に、日照時間の話だけで答えない。</text>
+  </svg>`,
+
+  // 塩害：確認の順番
+  engai: () => `<svg viewBox="0 0 560 186" width="100%" role="img" aria-label="海の近くは設置できるかの確認が先">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">海の近くは、提案より先に確認する</text>
+    ${[['1', '設置できる地域か', 'メーカーごとに可否が違う', 32],
+       ['2', '保証の条件はどうか', '条件を満たさないと保証対象外', 82],
+       ['3', '対応するラインナップはあるか', '重塩害地域は容量が限られる', 132]]
+      .map(([n, t, s2, y]) => `<rect x="0" y="${y}" width="22" height="22" rx="5" fill="#0f7a45"/>
+        <text x="11" y="${+y + 16}" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">${n}</text>
+        <text x="34" y="${+y + 11}" font-size="13.5" fill="currentColor" font-weight="700">${t}</text>
+        <text x="34" y="${+y + 29}" font-size="12.5" fill="currentColor" opacity=".7">${s2}</text>`).join('')}
+    <text x="0" y="180" font-size="13" fill="#e11d48" font-weight="700">確認せずに売ると、保証の対象外になるおそれがある。</text>
+  </svg>`,
+
+  // ストリングと影
+  string: () => `<svg viewBox="0 0 560 200" width="100%" role="img" aria-label="直列につないだストリングは1枚の影で全体が落ちる">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">複数のモジュールを直列につないだまとまり＝ストリング</text>
+    ${[0,1,2,3,4,5].map(i=>`<rect x="${i*88}" y="34" width="76" height="46" rx="6" fill="${i===3?'#64748b':'#0f7a45'}" opacity="${i===3?'.9':'1'}"/>
+      ${i===3?`<path d="M${i*88+8} 42 l60 30 M${i*88+8} 60 l40 18" stroke="#1e293b" stroke-width="3" opacity=".7"/>`:''}`).join('')}
+    ${[0,1,2,3,4].map(i=>`<line x1="${i*88+76}" y1="57" x2="${i*88+88}" y2="57" stroke="currentColor" stroke-width="2.5" stroke-opacity=".5"/>`).join('')}
+    <text x="276" y="106" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">1枚に影がかかると、このまとまり全体の発電が落ちる</text>
+    <line x1="0" y1="124" x2="560" y2="124" stroke="currentColor" stroke-opacity=".15"/>
+    <text x="0" y="146" font-size="13.5" fill="currentColor" font-weight="700">だから影の確認が要る</text>
+    <text x="0" y="168" font-size="13" fill="currentColor" opacity=".8">電柱・アンテナ・隣家・木。季節で影の向きが変わることまで見る。</text>
+    <text x="0" y="190" font-size="13" fill="currentColor" opacity=".8">「1枚くらい大丈夫」ではない。直列なので全体に響く。</text>
+  </svg>`,
+
+  // 単機能型とハイブリッド型
+  hybrid: () => `<svg viewBox="0 0 560 186" width="100%" role="img" aria-label="単機能型とハイブリッド型のちがい">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">どちらにするかは、既設パワコンの年数で決まる</text>
+    <rect x="0" y="28" width="266" height="110" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+    <text x="16" y="52" font-size="14" font-weight="700" fill="currentColor">単機能型</text>
+    <text x="16" y="76" font-size="13" fill="currentColor" opacity=".85">太陽光のパワコン ＋ 蓄電池のパワコン</text>
+    <text x="16" y="98" font-size="13" fill="currentColor" opacity=".85">＝ 2台</text>
+    <text x="16" y="124" font-size="12.5" fill="#0f7a45" font-weight="700">既設パワコンがまだ新しいとき</text>
+    <rect x="294" y="28" width="266" height="110" rx="10" fill="var(--surface-2)" stroke="#0f7a45" stroke-width="1.5"/>
+    <text x="310" y="52" font-size="14" font-weight="700" fill="currentColor">ハイブリッド型</text>
+    <text x="310" y="76" font-size="13" fill="currentColor" opacity=".85">太陽光と蓄電池を1台で制御</text>
+    <text x="310" y="98" font-size="13" fill="currentColor" opacity=".85">＝ 1台</text>
+    <text x="310" y="124" font-size="12.5" fill="#0f7a45" font-weight="700">まとめて入れ替えるとき</text>
+    <text x="0" y="166" font-size="13" fill="currentColor" opacity=".8">電池はリチウムイオンが主流。ただし同じリチウムイオンでも材料で特性が違う。</text>
+    <text x="0" y="182" font-size="12.5" fill="#e11d48" font-weight="700">「リチウムイオンだから同じ」とは言わない。</text>
+  </svg>`,
+
+  // 運転モードの狙い
+  mode: () => `<svg viewBox="0 0 560 176" width="100%" role="img" aria-label="運転モードは何を優先するかの設定">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">どちらが正解ということはない。お客様の優先順位を聞いてから決める</text>
+    <rect x="0" y="28" width="266" height="96" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+    <text x="16" y="52" font-size="14" font-weight="700" fill="currentColor">節約を優先</text>
+    <text x="16" y="76" font-size="13" fill="currentColor" opacity=".85">安い時間にためて、高い時間に使う</text>
+    <text x="16" y="100" font-size="12.5" fill="#e11d48" font-weight="700">残量は減る＝停電への備えは弱まる</text>
+    <rect x="294" y="28" width="266" height="96" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+    <text x="310" y="52" font-size="14" font-weight="700" fill="currentColor">備えを優先</text>
+    <text x="310" y="76" font-size="13" fill="currentColor" opacity=".85">残量を一定以上に保つ</text>
+    <text x="310" y="100" font-size="12.5" fill="#e11d48" font-weight="700">毎日の節約効果は小さくなる</text>
+    <text x="0" y="150" font-size="13.5" fill="currentColor" font-weight="700">SOC＝満充電に対して、いまどれだけ残っているかの割合</text>
+    <text x="0" y="170" font-size="13" fill="currentColor" opacity=".8">備えと節約は逆を向く。両取りはできないと先に伝える。</text>
+  </svg>`,
+
+  // 電気料金の4つの固まり
+  kousei: () => `<svg viewBox="0 0 560 206" width="100%" role="img" aria-label="電気料金を構成する4つ">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">どの電力会社の明細にも、この4つが並ぶ</text>
+    ${[['基本料金', '契約の大きさで決まる。使わなくてもかかる', '#64748b', 28],
+       ['電力量料金', '使った分。プランで単価の付き方が変わる', '#0f7a45', 70],
+       ['燃料費調整額', '燃料の値段で上下する。プラスにもマイナスにもなる', '#2878d0', 112],
+       ['再エネ賦課金', '国が年1回決める全国一律の単価。会社を変えても同じ', '#f59e0b', 154]]
+      .map(([t, s2, c, y]) => `<rect x="0" y="${y}" width="6" height="34" rx="3" fill="${c}"/>
+        <text x="18" y="${+y + 14}" font-size="13.5" fill="currentColor" font-weight="700">${t}</text>
+        <text x="18" y="${+y + 31}" font-size="12.5" fill="currentColor" opacity=".75">${s2}</text>`).join('')}
+    <text x="0" y="202" font-size="13" fill="#e11d48" font-weight="700">「上がった」と言われたら、どれが動いたのかを明細で一緒に切り分ける。</text>
+  </svg>`,
+
+  // 制度の年表
+  seido: () => {
+    const d = [[2009,'余剰電力買取が始まる'],[2012,'FIT が始まる'],[2016,'小売の全面自由化'],[2017,'改正FIT法（事業計画の認定）'],[2020,'送配電の法的分離'],[2022,'FIP が始まる']];
+    return `<svg viewBox="0 0 560 230" width="100%" role="img" aria-label="電気と再エネの制度の移り変わり">
+      <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">年とセットで覚える。住宅用と産業用の制度を混ぜないこと</text>
+      <line x1="40" y1="34" x2="40" y2="208" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+      ${d.map(([y, t], i) => `<circle cx="40" cy="${44 + i * 30}" r="6" fill="#0f7a45"/>
+        <text x="0" y="${48 + i * 30}" font-size="12.5" fill="currentColor" font-weight="700">${y}</text>
+        <text x="58" y="${49 + i * 30}" font-size="13.5" fill="currentColor">${t}</text>`).join('')}
+      <text x="0" y="226" font-size="13" fill="currentColor" opacity=".8">家庭用の蓄電池が広く求められた背景は、災害による停電への備えが大きいとされている。</text>
+    </svg>`;
+  },
+
+  // 卒FIT
+  sotsufit: () => `<svg viewBox="0 0 560 160" width="100%" role="img" aria-label="卒FITは売れなくなることではない">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">卒FIT＝固定価格での買取期間が終わること</text>
+    <rect x="0" y="30" width="250" height="64" rx="10" fill="var(--surface-2)" stroke="#0f7a45" stroke-width="1.5"/>
+    <text x="125" y="56" font-size="13.5" font-weight="700" fill="currentColor" text-anchor="middle">買取期間の中</text>
+    <text x="125" y="78" font-size="13" fill="currentColor" opacity=".8" text-anchor="middle">固定価格で買ってもらえる</text>
+    <path d="M258 62 h42 l-8 -7 m8 7 l-8 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-opacity=".6"/>
+    <rect x="310" y="30" width="250" height="64" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+    <text x="435" y="56" font-size="13.5" font-weight="700" fill="currentColor" text-anchor="middle">期間が終わったあと</text>
+    <text x="435" y="78" font-size="13" fill="currentColor" opacity=".8" text-anchor="middle">買取先と単価が変わる</text>
+    <text x="0" y="122" font-size="13.5" fill="#0f7a45" font-weight="700">売れなくなるわけではない。</text>
+    <text x="0" y="146" font-size="13" fill="#e11d48" font-weight="700">引き取り先を案内できるかは、いま自社から案内できる状態かを確認してから言う。</text>
+  </svg>`,
+
+  /* ---- 4コマ。言ってはいけない言い方は、理屈より場面で覚えるほうが残る ---- */
+
+  // 停電時にできること（L2-17）
+  komaTeiden: () => `<svg viewBox="0 0 348 425" width="100%" role="img" aria-label="停電しても今までどおり使えるか、という質問への4コマ">
+    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">停電の話は、盛ると必ず苦情になる</text>
+    <g transform="translate(0,20)">${FIGURES.__koma([
+      { who: 'cust', say: ['停電しても、今までどおり','使えるんだよね？'] },
+      { who: 'rep', say: ['はい、全部そのまま','使えます'], note: 'これを言った時点で苦情が決まる', bad: true },
+      { who: 'rep', say: ['全部そのままとは','いきません'], note: 'まず、できないことから言う' },
+      { who: 'rep', say: ['特定負荷なら決めた回路だけ。','全負荷でも、ためてある分まで','です'], note: '容量と回路で決まる、まで言う' },
+    ])}</g>
+  </svg>`,
+
+  // 電気代が上がった、の切り分け（L2-19）
+  komaAgatta: () => `<svg viewBox="0 0 348 408" width="100%" role="img" aria-label="電気代が上がったと言われたときの4コマ">
+    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">原因を決めつけずに、明細の4つで切り分ける</text>
+    <g transform="translate(0,20)">${FIGURES.__koma([
+      { who: 'cust', say: ['最近、電気代が','また上がってさ'] },
+      { who: 'rep', say: ['電力会社を変えれば','安くなりますよ'], note: '賦課金も託送も、変えても乗る', bad: true },
+      { who: 'rep', say: ['明細を30秒だけ','見せていただけますか'], note: 'どこが動いたかを一緒に見る' },
+      { who: 'rep', say: ['上がったのは燃料費調整です。','ここは使い方では動きません'], note: '動いた項目を名指しで言う' },
+    ])}</g>
+  </svg>`,
+
+  // 補助金の聞かれ方（L2-20）
+  komaHojokin: () => `<svg viewBox="0 0 348 391" width="100%" role="img" aria-label="補助金についての4コマ">
+    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">事実でない限定は不実告知。ここは一度でも言えば戻せない</text>
+    <g transform="translate(0,20)">${FIGURES.__koma([
+      { who: 'cust', say: ['補助金、もらえるんだよね？'] },
+      { who: 'rep', say: ['今だけなんです。','急がないと終わります'], note: '事実でなければ不実告知', bad: true },
+      { who: 'rep', say: ['必ずもらえるとは','申し上げられません'], note: '断定しない' },
+      { who: 'rep', say: ['年度と自治体で条件が変わります。','対象か確認してお答えします'], note: '確認してから答える、で閉じる' },
+    ])}</g>
   </svg>`,
 };
 
@@ -4754,7 +4971,7 @@ function lsRender() {
   const secs = (d.sections || []).map((s, i) => `
     <section style="margin-top:22px">
       <h3 style="font-size:15px;font-weight:700;color:var(--text);line-height:1.5;margin:0">${i + 1}　${lsEsc(s.h)}</h3>
-      ${s.figure && FIGURES[s.figure] ? `<div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>` : ''}
+      ${s.figure && FIGURES[s.figure] ? `<div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig${/^koma/.test(s.figure) ? ' koma' : ''}" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>` : ''}
       ${lsBody(s.body)}
       ${s.talk ? `<div style="margin-top:12px;padding:12px 14px;border-left:3px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0">
         <div style="font-size:11px;font-weight:700;color:var(--primary)">具体例　現場での言い方</div>
