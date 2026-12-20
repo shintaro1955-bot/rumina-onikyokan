@@ -4876,6 +4876,61 @@ const FIGURES = {
       { who: 'rep', say: ['年度と自治体で条件が変わります。','対象か確認してお答えします'], note: '確認してから答える、で閉じる' },
     ])}</g>
   </svg>`,
+
+  /* ---- メーカー別（L2-21 ニチコン／L2-22 オムロン）の図 ----
+     数値はすべて公式サイトの記載。公式の中で食い違っているものは、図でも断定しない。 */
+
+  // ニチコンの3区分
+  nichiconLine: () => `<svg viewBox="0 0 560 206" width="100%" role="img" aria-label="ニチコンの家庭用蓄電システムの3区分">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">公式サイトの分け方（2026-12-20 参照）</text>
+    ${[['単機能蓄電システム', '蓄電池だけ', '充放電に特化したパワコン', '#94a3b8', 28],
+       ['ハイブリッド蓄電システム', '太陽光 ＋ 蓄電池', '1台のパワコンで2つを制御', '#2878d0', 86],
+       ['トライブリッド蓄電システム', '太陽光 ＋ 蓄電池 ＋ EV', '3つをまとめて直流で制御', '#0f7a45', 144]]
+      .map(([t, mid, s2, c, y]) => `<rect x="0" y="${y}" width="6" height="46" rx="3" fill="${c}"/>
+        <text x="18" y="${+y + 15}" font-size="13.5" fill="currentColor" font-weight="700">${t}</text>
+        <text x="18" y="${+y + 33}" font-size="13" fill="${c}" font-weight="700">${mid}</text>
+        <text x="200" y="${+y + 33}" font-size="12.5" fill="currentColor" opacity=".75">${s2}</text>`).join('')}
+    <text x="0" y="202" font-size="12.5" fill="currentColor" opacity=".75">ハイブリッドにEVが加わるとトライブリッド。ここが言えれば説明は通る。</text>
+  </svg>`,
+
+  // 公式内で食い違う数字は断定しない
+  nichiconCare: () => `<svg viewBox="0 0 560 196" width="100%" role="img" aria-label="公式サイトの中で数値が分かれている項目">
+    <text x="0" y="14" font-size="12" fill="#e11d48" font-weight="700">公式の中で記載が分かれている。どちらかを選んで言い切らない</text>
+    ${[['V2Hの保証年数', '10年（V2Hの製品ページ）', '15年（トライブリッドの各ページ）', 28],
+       ['累計販売台数', '25.6万台（2026年6月末）', '24.6万台（2026年3月末）', 82],
+       ['V2Hのシェア', '90%（2022年度の調査）', '約80%・No.1（2025年の調査）', 136]]
+      .map(([t, a, b, y]) => `<text x="0" y="${+y + 12}" font-size="13" fill="currentColor" font-weight="700">${t}</text>
+        <rect x="0" y="${+y + 20}" width="266" height="28" rx="7" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+        <text x="12" y="${+y + 39}" font-size="12.5" fill="currentColor">${a}</text>
+        <rect x="294" y="${+y + 20}" width="266" height="28" rx="7" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+        <text x="306" y="${+y + 39}" font-size="12.5" fill="currentColor">${b}</text>`).join('')}
+    <text x="0" y="192" font-size="12.5" fill="currentColor" opacity=".8">数字を出すなら基準日とセットで。分からなければ出さない。</text>
+  </svg>`,
+
+  // オムロン：1台で3通り
+  omronPlat: () => `<svg viewBox="0 0 560 190" width="100%" role="img" aria-label="オムロンのマルチ蓄電プラットフォームは1台で3通り">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">マルチ蓄電プラットフォーム KPBP-A（公式サイト 2026-12-20 参照）</text>
+    <rect x="186" y="26" width="188" height="36" rx="9" fill="#0f7a45"/>
+    <text x="280" y="50" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">1つのプラットフォーム</text>
+    ${[0,1,2].map(i=>`<path d="M280 62 L${94 + i*186} 84" stroke="currentColor" stroke-width="1.5" stroke-opacity=".35" fill="none"/>`).join('')}
+    ${[['全負荷対応型','停電時は家全体へ給電'],['ハイブリッド','停電時は決めた回路へ'],['単機能','既設の太陽光に後付け']]
+      .map(([t,s2],i)=>`<rect x="${i*186}" y="84" width="174" height="62" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+        <text x="${i*186+87}" y="110" font-size="13" fill="currentColor" font-weight="700" text-anchor="middle">${t}</text>
+        <text x="${i*186+87}" y="131" font-size="12" fill="currentColor" opacity=".75" text-anchor="middle">${s2}</text>`).join('')}
+    <text x="0" y="172" font-size="12.5" fill="currentColor" opacity=".8">同じ機械で形を変えられる。お客様の事情に合わせられるのが売り。</text>
+    <text x="0" y="188" font-size="12.5" fill="#e11d48" font-weight="700">既設が他社製でも付くかは公式に記載なし。型番を見て確認する。</text>
+  </svg>`,
+
+  // オムロン：停電時の出力は構成で変わる
+  omronOut: () => `<svg viewBox="0 0 560 166" width="100%" role="img" aria-label="停電時の出力は構成で変わる">
+    <text x="0" y="14" font-size="12" fill="#e11d48" font-weight="700">構成を言わずに数字だけ出さない</text>
+    ${[['単機能 ／ ハイブリッド','2.0 kVA',0],['ハイブリッド（トランスユニット接続時）','4.0 kVA',0]]
+      .map(([t,v],i)=>`<rect x="0" y="${28+i*48}" width="560" height="38" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
+        <text x="14" y="${52+i*48}" font-size="13" fill="currentColor" font-weight="700">${t}</text>
+        <text x="546" y="${52+i*48}" font-size="14" fill="#0f7a45" font-weight="700" text-anchor="end">${v}</text>`).join('')}
+    <text x="0" y="146" font-size="12.5" fill="currentColor" opacity=".8">トリプル蓄電システム（KPTP-B）は全負荷対応型で、自立出力6kVA（片相3kVA）と記載。</text>
+    <text x="0" y="162" font-size="12.5" fill="currentColor" opacity=".8">公称容量と実効容量も別の数字。大きいほうだけを言わない。</text>
+  </svg>`,
 };
 
 /* 教材の目次（読み物）→ 1章を開く。一問一答はその後ろに置く。 */

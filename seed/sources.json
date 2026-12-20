@@ -151,5 +151,41 @@
     "updatedNote": "資料に更新日の記載なし",
     "where": "社内開示資料",
     "note": "電気料金の平均単価（2010年21.39円→2024年32.80円、2022年34.00円、産業用14.33円→26.23円）の出所。元データは資源エネルギー庁の公表値。"
+  },
+  {
+    "id": "nichicon-site",
+    "name": "ニチコン 公式サイト（家庭用蓄電システム・V2H）",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-20に参照",
+    "where": "https://www.nichicon.co.jp/products/ess/",
+    "note": "読んだページ：/products/ess/、t5t6system、t3system、e1.html、series_ess-u5、series_ess-u4、/products/v2h/vsg3/、/company/about/summary/。公式内で数値が食い違う箇所がある（V2Hの保証10年と15年、累計台数25.6万台と24.6万台、V2Hシェア90%と約80%）。食い違っている数字は断定しない。"
+  },
+  {
+    "id": "nichicon-notice",
+    "name": "ニチコン 重要なお知らせ（蓄電池の運転停止・点検）",
+    "kind": "メーカー公式サイト",
+    "updated": "2026-09-24",
+    "updatedNote": "ページ末尾に2026年9月24日更新と記載",
+    "where": "https://www.nichicon.co.jp/important/tribridt5t6_battery/ ／ https://www.nichicon.co.jp/important/tribrid_battery/",
+    "note": "対象が限定された告知。製品全般の不具合ではない。お客様に聞かれたときのために、対象と対応を正確に押さえる。"
+  },
+  {
+    "id": "omron-site",
+    "name": "オムロン ソーシアルソリューションズ 公式サイト（蓄電システム）",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-20に参照",
+    "where": "https://socialsolution.omron.com/jp/ja/products_service/energy/",
+    "note": "読んだページ：KPBP-A、KPTP-A、KPTP-B、KPBP-B の各製品ページと仕様ページ、停電時の使い方、会社概要。公式内で食い違う箇所がある（停電時出力2.0kVAと4kVA、夜間充電100%と50%、重塩害の屋内限定と屋外可）。条件つきの数字なので、機種と条件をセットで言う。"
+  },
+  {
+    "id": "omron-notice",
+    "name": "オムロン 製品無償交換のお知らせ（フレキシブル／ハイブリッド蓄電システム）",
+    "kind": "メーカー公式サイト",
+    "updated": "2022-05-13",
+    "updatedNote": "2021年7月5日付、2022年5月13日改訂",
+    "where": "https://socialsolution.omron.com/jp/ja/news/20210705.html",
+    "note": "KPAC-Aシリーズ・KP55Sシリーズが対象。製造ロットで特定。同一ページ内で製造期間の記載が食い違っている（2017年4月〜2018年9月／2017年6月〜2019年9月）ので、期間は断定せず公式の問い合わせ先で確認する。"
   }
 ]
