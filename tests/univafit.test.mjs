@@ -34,3 +34,17 @@ console.log('univafit: ok');
 import { asksOf } from '../lib/univafit.mjs';
 const asks = asksOf(res);
 assert.ok(asks.some(a => a.name === '辻坂修太朗') && asks.some(a => a.name === '後藤晃祐'));
+
+// 記録が無くても、Slackを登録したメンバーは必ず載る（Cyzen未入力を見落とさない）
+{
+  const yasu = [...users].find(([, u]) => u.name === '安冨龍治')?.[0];
+  const recs2 = records.filter(r => r.code !== yasu);
+  const r2 = check('2026-07-10', { records: recs2, users });
+  const y = r2.people.find(p => p.name === '安冨龍治');
+  assert.ok(y && !y.worked, '記録なしでも安冨さんが載る');
+  // アポがあるのに訪問0なら Cyzen未入力
+  const recs3 = records.map(r => (r.code === yasu && r.date === '2026-07-10') ? { ...r, visitsSelf: 0, visitStamp: 0, apo: 1 } : r);
+  const t3 = format(check('2026-07-10', { records: recs3, users }));
+  assert.match(t3, /@安冨龍治　🔴 Cyzen未入力：アポ1件/);
+  console.log('univafit: always-list ok');
+}
