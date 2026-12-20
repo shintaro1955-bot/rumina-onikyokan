@@ -3577,7 +3577,7 @@ async function loadTrainingAudit() {
   let d; try { d = await API.trainingAudit(n); } catch (e) { box.innerHTML = ''; return; }
   const A = { start: '受験開始', pass: '合格', fail: '不合格', abort: '中断', approve: '承認', suspend: '停止',
     law_alert: '法改正アラート', question_verify: '問題を確認', ask: '新人からの質問', invite: '招待を発行',
-    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず' };
+    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず', oral_to_interview: '口頭試問→面談で確認' };
   const rows = (d.rows || []).map(r => `<tr class="border-t border-neutral-200">
     <td class="px-3 py-1.5 text-[11.5px] text-neutral-400 whitespace-nowrap">${esc(String(r.at).replace('T', ' ').slice(0, 16))}</td>
     <td class="px-3 py-1.5 text-[12px] text-neutral-700 whitespace-nowrap">${esc(A[r.action] || r.action)}</td>
@@ -3626,7 +3626,7 @@ async function traAuditCsv() {
   const d = await API.trainingAudit(window.__auditN || 200);
   const A = { start: '受験開始', pass: '合格', fail: '不合格', abort: '中断', approve: '承認', suspend: '停止',
     law_alert: '法改正アラート', question_verify: '問題を確認', ask: '新人からの質問', invite: '招待を発行',
-    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず' };
+    owner_accept_checks: '記載のまま了承', oral_not_graded: '口頭試問を採点できず', oral_to_interview: '口頭試問→面談で確認' };
   const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
   const lines = [['日時', '操作', '実行した人', '対象', '中身'].map(q).join(',')];
   for (const r of (d.rows || [])) lines.push([r.at, A[r.action] || r.action, r.actor || '', r.target || '', JSON.stringify(r.detail || {})].map(q).join(','));
@@ -4807,19 +4807,29 @@ const SENSEI_MODES = [
   { key: 'check',   label: '理解をチェック', icon: '問', hint: '2〜3問出します（練習・成績に残りません）' },
   { key: 'ask',     label: '自由に質問', icon: '聞', hint: '分からないところをそのまま聞けます' },
 ];
+/* AIが止まっているときの入口。できることが変わるので、名前も変える。
+   「やさしく説明」と出しておいて本文をそのまま返すと、約束と中身が食い違う。 */
+const SENSEI_MODES_OFF = [
+  { key: 'explain', label: '章の中身を出す', icon: '章', hint: 'この章に書いてあることを順に出します' },
+  { key: 'talk',    label: '現場での言い方', icon: '話', hint: '教材に載っている、そのまま言える例を並べます' },
+  { key: 'check',   label: '理解をチェック', icon: '問', hint: '同じ分野から5問出します（練習・成績に残りません）' },
+  { key: 'ask',     label: '教材から探す', icon: '探', hint: '書いた言葉を、章と確認問題の中から探します' },
+];
 
 function lsSenseiBox() {
   const box = document.getElementById('lsSensei'); if (!box) return;
   const off = window.__senseiReady === false;
+  const MODES = off ? SENSEI_MODES_OFF : SENSEI_MODES;
   box.innerHTML = `<section aria-labelledby="senseiHead" style="border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--surface-2)">
-    <h3 id="senseiHead" style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">AI先生に聞く</h3>
-    <div class="muted" style="font-size:11.5px;margin-top:3px;line-height:1.7">この章と、根拠になっている資料の範囲で答えます。ここでのやり取りは練習です。試験の合否や営業解禁には影響しません。</div>
-    ${off ? `<div role="status" style="margin-top:12px;padding:12px 13px;border:1px solid var(--notice-border,#fcd34d);border-radius:10px;background:var(--notice-bg,#fffbeb);font-size:12.5px;line-height:1.8;color:var(--notice-text,#92400e)">
-        <b>AI先生はいま使えません。</b>　${lsEsc(window.__senseiWhy || 'AIの接続が設定されていません。')}<br>
-        教材と確認問題はそのまま使えます。分からないところは「人に質問する」から送ってください。
-      </div>`
-      : `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px">
-        ${SENSEI_MODES.map(m => `<button onclick="lsSensei('${m.key}')" aria-label="${lsEsc(m.label)}。${lsEsc(m.hint)}"
+    <h3 id="senseiHead" style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">${off ? '教材から調べる' : 'AI先生に聞く'}</h3>
+    <div class="muted" style="font-size:11.5px;margin-top:3px;line-height:1.7">${off
+      ? 'この章と、根拠になっている資料の中から探して出します。ここでのやり取りは練習です。試験の合否や営業解禁には影響しません。'
+      : 'この章と、根拠になっている資料の範囲で答えます。ここでのやり取りは練習です。試験の合否や営業解禁には影響しません。'}</div>
+    ${off ? `<div role="status" style="margin-top:12px;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12px;line-height:1.8;color:var(--muted)">
+        いまAIが止まっているため、教材の中から探して出しています。言い換えや、教材に書いていないことへの答えはできません。そのときは「人に質問する」から送ってください。
+      </div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px">
+        ${MODES.map(m => `<button onclick="lsSensei('${m.key}')" aria-label="${lsEsc(m.label)}。${lsEsc(m.hint)}"
           style="text-align:left;padding:11px 12px;min-height:62px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer">
           <span style="display:flex;align-items:center;gap:6px">
             <span aria-hidden="true" style="flex:none;width:19px;height:19px;border-radius:5px;background:var(--primary);color:var(--on-primary,#fff);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center">${m.icon}</span>
@@ -4828,10 +4838,10 @@ function lsSenseiBox() {
         </button>`).join('')}
       </div>
       <div style="margin-top:10px">
-        <label for="lsAsk" style="font-size:11.5px;color:var(--muted);font-weight:700">自由に質問するときは、ここに書いてから「自由に質問」を押します</label>
-        <textarea id="lsAsk" rows="2" placeholder="例：全負荷と特定負荷の違いが分かりません"
+        <label for="lsAsk" style="font-size:11.5px;color:var(--muted);font-weight:700">${off ? '探したい言葉を書いてから「教材から探す」を押します' : '自由に質問するときは、ここに書いてから「自由に質問」を押します'}</label>
+        <textarea id="lsAsk" rows="2" placeholder="${off ? '例：クーリングオフ　起算日' : '例：全負荷と特定負荷の違いが分かりません'}"
           style="width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;line-height:1.7;font-family:inherit;resize:vertical"></textarea>
-      </div>`}
+      </div>
     <div id="lsSenseiOut" aria-live="polite"></div>
   </section>`;
   if (LS.sensei) lsSenseiShow(LS.sensei);
@@ -4899,6 +4909,15 @@ function lsSenseiShow(r) {
     ${r.grounded === false ? `<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--notice-border,#fcd34d);border-radius:9px;background:var(--notice-bg,#fffbeb);font-size:12px;line-height:1.8;color:var(--notice-text,#92400e)">
       <b>この教材と資料には、答えの根拠が見つかりませんでした。</b>${r.confirmWith ? `<br>確認先：${lsEsc(r.confirmWith)}` : ''}</div>` : ''}
     <div style="font-size:13.5px;line-height:1.95;color:var(--text);margin-top:10px">${lsEsc(r.answer).replace(/\n/g, '<br>')}</div>
+    ${(r.passages || []).length ? `<div style="margin-top:11px">
+      ${r.passages.map(p => `<div style="margin-top:9px;padding:11px 13px;border-left:3px solid var(--primary);background:var(--surface-2);border-radius:0 10px 10px 0">
+        <div class="muted" style="font-size:10.5px;font-weight:700">${lsEsc(p.kind)}</div>
+        ${p.title ? `<div style="font-size:13px;font-weight:700;color:var(--text);margin-top:2px;line-height:1.7">${lsEsc(p.title)}</div>` : ''}
+        ${p.text ? `<div style="font-size:13px;color:var(--text);margin-top:4px;line-height:1.9">${lsEsc(p.text)}</div>` : ''}
+        ${p.talk ? `<div style="font-size:12.5px;color:var(--text);margin-top:5px;padding:8px 10px;border-left:2px solid var(--border);line-height:1.8">現場での言い方：${lsEsc(p.talk)}</div>` : ''}
+      </div>`).join('')}
+      ${r.fallback ? `<div style="margin-top:10px;text-align:center"><button onclick="trAsk('教材に書いていないことを聞きたい')" style="padding:11px 18px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">人に質問する</button></div>` : ''}
+    </div>` : ''}
     ${qs}
     ${r.detail ? `<details style="margin-top:9px">
       <summary style="font-size:12.5px;color:var(--primary);font-weight:600;cursor:pointer;padding:6px 0;min-height:32px">くわしい説明を読む</summary>

@@ -206,7 +206,13 @@
         <div class="mb-3.5"><label class="block text-[12.5px] font-semibold text-neutral-600 mb-1.5">お客様タイプ（難易度の目安）</label>
           <div class="flex gap-2 flex-wrap">${Object.keys(SCENARIOS).map(t => `<button onclick="RP.setType('${t}')" class="px-3.5 py-2 rounded-full text-[13px] border ${S.ctype === t ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-neutral-200'}">${t}</button>`).join('')}</div></div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3 text-[12.5px] text-neutral-700"><span class="font-semibold text-amber-700">お客様役へのシナリオカード</span><br>${SCENARIOS[S.ctype].map(x => '・' + x).join('<br>')}</div>
-        <div class="flex flex-wrap justify-end gap-2.5 mt-4"><button onclick="RP.startAvatar('shufu')" class="${btnP}">AIお客様と会話（顔つき・ハンズフリー）</button><button onclick="RP.startAi()" class="${btnG}">押して話す（顔なし）</button><button onclick="RP.start()" class="${btnG}">人ペアを録音</button></div>
+        ${window.__senseiReady === false ? `
+        <div role="status" class="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-3 text-[12.5px] text-neutral-700">
+          いまAIが止まっているため、AIお客様との会話は使えません。<b>人ペアを録音</b>で練習してください。
+          採点と断りの扱いは、辞書で判定したぶんだけ出ます（話し方の細かい講評は出ません）。
+        </div>
+        <div class="flex flex-wrap justify-end gap-2.5 mt-4"><button onclick="RP.start()" class="${btnP}">人ペアを録音</button></div>`
+        : `<div class="flex flex-wrap justify-end gap-2.5 mt-4"><button onclick="RP.startAvatar('shufu')" class="${btnP}">AIお客様と会話（顔つき・ハンズフリー）</button><button onclick="RP.startAi()" class="${btnG}">押して話す（顔なし）</button><button onclick="RP.start()" class="${btnG}">人ペアを録音</button></div>`}
       </div>`)}
       <div class="mt-4">${card(`<div class="p-5"><div class="text-sm font-semibold mb-3">この局面で出す武器（台本レール）</div>${railHtml()}</div>`)}</div>
     </div>`;

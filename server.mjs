@@ -29,7 +29,7 @@ import { generateCritique, critiqueReady } from './lib/critique.mjs';
 import * as deepgram from './lib/deepgram.mjs';
 import { scoreTalk, ready as scoreReady } from './lib/score.mjs';
 import * as persona from './lib/persona.mjs';
-import { roleplayFeedback } from './lib/rpfeedback.mjs';
+import { roleplayFeedback, feedbackByDict } from './lib/rpfeedback.mjs';
 import * as daycoach from './lib/daycoach.mjs';
 import * as recmind from './lib/recmind.mjs';
 import { buildup, teamStats } from './lib/buildup.mjs';
@@ -1216,8 +1216,8 @@ const server = createServer(async (req, res) => {
         const body = await readJson(req) || {};
         const transcript = String(body.transcript || '').slice(0, 12000).trim();
         if (!transcript) return json(res, 400, { error: 'transcript が必要です' });
-        const fb = await roleplayFeedback(transcript).catch(() => null);
-        if (!fb) return json(res, 200, { ok: false, error: '講評を生成できませんでした' });
+        // AIが止まっていても、辞書で分かることは返す（録って終わりにしない）
+        const fb = await roleplayFeedback(transcript).catch(() => null) || feedbackByDict(transcript);
         return json(res, 200, { ok: true, ...fb });
       }
 
