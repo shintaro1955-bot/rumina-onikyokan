@@ -29,3 +29,12 @@ assert.match(format(res, { mention: true }), /<@U0BCC71CKPD>/, '本番は本物�
 assert.match(t, /勤務終了報告を必ず入力/);
 console.log(t);
 console.log('univafit: ok');
+
+// 振り返り：未達の人だけに頼む／試作の文面にスレッドの見本が付く
+import { asksOf, ownerText } from '../lib/univafit.mjs';
+const asks = asksOf(res);
+assert.ok(asks.some(a => a.name === '辻坂修太朗') && asks.some(a => a.name === '後藤晃祐'));
+const ot = ownerText(res);
+assert.match(ot, /何が足りなかったか/);
+assert.match(ot, /念押し/);
+console.log('\n=== 試作DM ===\n' + ot);
