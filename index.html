@@ -94,6 +94,9 @@
   /* 4コマは横に送らせない。送らないと見えないコマがあると、落ちが読めない */
   .ls-fig.koma{overflow-x:visible}
   .ls-fig.koma svg{min-width:0}
+  /* 列の幅で作った図は引き伸ばさない。横に送らずに全部見える */
+  .ls-fig.narrow{overflow-x:visible}
+  .ls-fig.narrow svg{min-width:0}
   :where(button,a,summary,[role=button],input,select,textarea):focus-visible{
     outline:3px solid var(--info);outline-offset:2px;border-radius:6px}
   .muted{color:var(--muted)}
