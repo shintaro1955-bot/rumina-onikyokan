@@ -4931,6 +4931,34 @@ const FIGURES = {
     <text x="0" y="146" font-size="12.5" fill="currentColor" opacity=".8">トリプル蓄電システム（KPTP-B）は全負荷対応型で、自立出力6kVA（片相3kVA）と記載。</text>
     <text x="0" y="162" font-size="12.5" fill="currentColor" opacity=".8">公称容量と実効容量も別の数字。大きいほうだけを言わない。</text>
   </svg>`,
+
+  // 取扱メーカーの早見。数値はすべて各社公式の記載（2026-12 参照）。
+  // 公式の中で食い違っているものは「要確認」と書き、ここでも断定しない。
+  makerMap: () => {
+    const rows = [
+      ['長州産業', '太陽光・蓄電池', 'カタログの事実で言う'],
+      ['シャープ', '太陽光・蓄電池', 'カタログの事実で言う'],
+      ['DMM', '太陽光・蓄電池', 'カタログの事実で言う'],
+      ['ニチコン', '蓄電池・V2H', '告知2件あり／保証は要確認'],
+      ['オムロン', '蓄電池', '告知1件あり／出力は構成で変わる'],
+      ['京セラ', '太陽光・蓄電池', '告知2件あり／保証は申込書が条件'],
+      ['パナソニック', '太陽光・蓄電池', '10年半で点検停止の表示'],
+      ['HUAWEI', 'パワコン・蓄電池', 'パネルは作っていない／保証は要確認'],
+    ];
+    const H = 26;
+    return `<svg viewBox="0 0 560 ${54 + rows.length * H}" width="100%" role="img" aria-label="取扱メーカーと、それぞれで押さえること">
+      <text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">各社の公式サイト・カタログの記載にもとづく（2026-12 参照）</text>
+      <text x="0" y="34" font-size="11.5" fill="currentColor" opacity=".55" font-weight="700">メーカー</text>
+      <text x="150" y="34" font-size="11.5" fill="currentColor" opacity=".55" font-weight="700">扱うもの</text>
+      <text x="300" y="34" font-size="11.5" fill="currentColor" opacity=".55" font-weight="700">この章で押さえること</text>
+      ${rows.map(([a, b, c], i) => `<g transform="translate(0,${42 + i * H})">
+        <line x1="0" y1="0" x2="560" y2="0" stroke="currentColor" stroke-opacity=".12"/>
+        <text x="0" y="17" font-size="13" fill="currentColor" font-weight="700">${a}</text>
+        <text x="150" y="17" font-size="12.5" fill="currentColor" opacity=".8">${b}</text>
+        <text x="300" y="17" font-size="12.5" fill="${/告知|要確認|作っていない/.test(c) ? '#e11d48' : 'currentColor'}" opacity="${/告知|要確認|作っていない/.test(c) ? '1' : '.8'}">${c}</text>
+      </g>`).join('')}
+    </svg>`;
+  },
 };
 
 /* 教材の目次（読み物）→ 1章を開く。一問一答はその後ろに置く。 */

@@ -187,5 +187,41 @@
     "updatedNote": "2021年7月5日付、2022年5月13日改訂",
     "where": "https://socialsolution.omron.com/jp/ja/news/20210705.html",
     "note": "KPAC-Aシリーズ・KP55Sシリーズが対象。製造ロットで特定。同一ページ内で製造期間の記載が食い違っている（2017年4月〜2018年9月／2017年6月〜2019年9月）ので、期間は断定せず公式の問い合わせ先で確認する。"
+  },
+  {
+    "id": "kyocera-site",
+    "name": "京セラ 公式サイト（住宅用太陽光・蓄電システム）",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
+    "where": "https://www.kyocera.co.jp/solar/",
+    "note": "読んだページ：/solar/、住宅用製品一覧、Enerezza PlusⅡ、半固体クレイ型蓄電池、エコノルーツ N型TOPCon、重要なお知らせ一覧。自立出力の表記が見出し6,000Wと注記6,000VAで揺れている。発煙発火0件・サイクル2万回はいずれも京セラ調べで、保証値ではない。"
+  },
+  {
+    "id": "kyocera-notice",
+    "name": "京セラ 重要なお知らせ（PCS回収・積雪地域の点検依頼）",
+    "kind": "メーカー公式サイト",
+    "updated": "2024-09-26",
+    "updatedNote": "PCS回収の掲載日。積雪の件は2023-09-19",
+    "where": "https://www.kyocera.co.jp/newsroom/information/2024/002539.html ／ https://www.kyocera.co.jp/newsroom/information/2023/002260.html",
+    "note": "エコノライン550（PVN-550）は2001年4月〜2005年4月販売の4,944台が対象で、使用中止と回収。積雪2mを超える地域はモジュールのガラス割れの報告があり、降雪期の目視点検を依頼。"
+  },
+  {
+    "id": "panasonic-site",
+    "name": "パナソニック 公式サイト（住宅用太陽光・蓄電システム）",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
+    "where": "https://sumai.panasonic.jp/solar/ ／ https://sumai.panasonic.jp/chikuden/",
+    "note": "読んだページ：ソーラートップ、蓄電トップ、創蓄連携システムT、創蓄連携システムS＋、パネルのラインアップ、保証（reliability）。太陽電池の生産・事業撤退についての記載は、読んだ範囲では見つかっていない（撤退の有無を断定しないこと）。公称容量と実効容量を分けた記載も確認できていない。"
+  },
+  {
+    "id": "huawei-site",
+    "name": "HUAWEI FusionSolar 公式サイト（日本・住宅用）",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
+    "where": "https://solar.huawei.com/jp/solutions/residential/",
+    "note": "読んだページ：トップ、住宅用蓄電システムソリューション、SUN2000-4.95K-LB1-NH、LUNA2000-7/14/21-NHS1 の各製品と仕様。保証年数が製品ページ（パワコン20年・蓄電池15年）とよくある質問（10年・5年）で食い違っている。住宅用の太陽光パネル製品は公式サイトに見当たらない。"
   }
 ]

@@ -6863,5 +6863,443 @@
     "difficulty": 2,
     "source_note": "オムロン ソーシアルソリューションズ公式サイト（2026-12-20参照）",
     "verified_by": null
+  },
+  {
+    "code": "KY-001",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "京セラの蓄電システム「エネレッツァ（Enerezza）」が搭載している電池は？",
+    "choices": [
+      "半固体クレイ型リチウムイオン蓄電池",
+      "鉛蓄電池",
+      "ニッケル水素電池",
+      "全固体電池"
+    ],
+    "answer_index": 0,
+    "explanation": "粘土状の半固体クレイ型電極を使い、正極はLFP（リン酸鉄リチウム）。蓄電池ユニットは滋賀野洲工場で製造とあるが、一部の原材料は海外から調達と注記がある。",
+    "talk_example": "「京セラの蓄電池は、クレイ型という粘土状の電極を使ったものです」",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-002",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "京セラ Enerezza PlusⅡ の蓄電容量のラインナップは？",
+    "choices": [
+      "5.7kWh・11.4kWh・17.1kWh",
+      "5kWh・10kWh",
+      "7kWh のみ",
+      "任意に指定できる"
+    ],
+    "answer_index": 0,
+    "explanation": "型式はマルチ入力型 EGS-MC、ハイブリッド型 EGS-ML、単機能型 EGS-LM の3種類で、それぞれ0570／1140／1710。蓄電池ユニットの型番はLBS-0570。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-003",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "京セラ Enerezza PlusⅡ の自立運転時の出力について、正しい説明は？",
+    "choices": [
+      "容量で変わる。5.7kWhで3,000W、11.4kWhと17.1kWhで4,500Wと注記がある",
+      "どの容量でも6,000W出る",
+      "どの容量でも3,000Wである",
+      "自立運転はできない"
+    ],
+    "answer_index": 0,
+    "explanation": "パワーコンディショナの定格は自立運転時6,000VAだが、蓄電池容量別の定格電力は注記で3,000W／4,500Wと分かれている。見出しの6,000Wだけを見て説明しない。",
+    "talk_example": "「停電時に出せる電力は、入れる容量で変わります。お宅の容量が決まってから正確にお伝えします」",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-004",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "京セラ Enerezza PlusⅡ の保証を受けるための条件として、公式に書かれているのは？",
+    "choices": [
+      "「京セラ製蓄電システム長期保証申込書」を引き渡しから1年以内に提出すること",
+      "申請は不要で自動的に保証される",
+      "販売店なら誰が施工してもよい",
+      "保証書がなくても受けられる"
+    ],
+    "answer_index": 0,
+    "explanation": "1年以内に未提出だと機器保証は1年になり、容量保証と自然災害保証は対象外になる。1年を過ぎた申込は受付不可。自然災害保証は京セラ所定の施工研修修了者による指定工法での施工が必須。",
+    "talk_example": "「保証は申込書の提出が要ります。引き渡しから1年を過ぎると受け付けてもらえないので、こちらで必ず出します」",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-005",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "京セラが示す「20,000サイクル」という数字の正しい扱いは？",
+    "choices": [
+      "京セラ所定の条件での目安であり、サイクル数を保証するものではないと注記がある",
+      "20,000回までの使用が保証されている",
+      "20年間の保証という意味である",
+      "他社より長持ちすると言い切ってよい"
+    ],
+    "answer_index": 0,
+    "explanation": "定格容量が60%に劣化するまでの回数の目安として示されている。保証値ではないと公式に注記がある。発煙・発火の報告0件という数字も「京セラ調べ」の出荷実績に基づくもの。",
+    "talk_example": "「2万サイクルという数字はメーカーの試験条件での目安で、保証の数字ではありません」",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-006",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "京セラ Enerezza PlusⅡ の設置について、公式に書かれているのは？",
+    "choices": [
+      "屋内・屋外どちらにも設置できるが、屋内と屋外で分けて設置はできない",
+      "屋内専用である",
+      "屋外専用である",
+      "設置場所の制限はない"
+    ],
+    "answer_index": 0,
+    "explanation": "複数台設置する場合はユニット間を最大1mに設置。増設は初回設置後2年以内で、在庫がある場合に限る。運搬の動線が確保できないと保証やアフターサービスの対象外になる可能性がある。",
+    "talk_example": "「屋内でも屋外でも置けますが、混ぜては置けません。運び込む経路も先に見せてください」",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-007",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラの住宅用太陽光について、公式サイトに書かれている事実は？",
+    "choices": [
+      "1993年に国内初の住宅用太陽光発電システムを販売開始したと記載がある",
+      "2010年に参入した",
+      "太陽光は扱っていない",
+      "海外専業である"
+    ],
+    "answer_index": 0,
+    "explanation": "「住宅での長期使用実績国内No.1」という表示もあるが、これは量産品の住宅用太陽電池の最長使用期間についての京セラ調べ。比較の表示を使うときは、その条件まで言えること。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "京セラ公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "KY-008",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "2024年9月26日に京セラが出した告知の内容は？",
+    "choices": [
+      "パワーコンディショナ「エコノライン550」（PVN-550）の使用中止と回収のお願い",
+      "全製品のリコール",
+      "蓄電池の無償交換",
+      "値上げのお知らせ"
+    ],
+    "answer_index": 0,
+    "explanation": "2001年4月から2005年4月に販売した4,944台が対象。内部の電気部品の経年劣化により、最悪の場合、発火を伴う故障のおそれがあるとされる。使用を中止して連絡するよう案内されている。",
+    "talk_example": "「古いパワコンで回収のお願いが出ている型番があります。お宅のものが該当するか確認できます」",
+    "difficulty": 2,
+    "source_note": "京セラ 重要なお知らせ",
+    "verified_by": null
+  },
+  {
+    "code": "KY-009",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "2023年9月に京セラが積雪地域について出した案内は？",
+    "choices": [
+      "2mを超えるような積雪地域で太陽電池モジュールのガラス割れ等が確認され、降雪期の目視点検を依頼している",
+      "積雪地域には設置できないという案内",
+      "積雪保証を始めるという案内",
+      "特に案内は出ていない"
+    ],
+    "answer_index": 0,
+    "explanation": "情報提供と点検の依頼。一部のハウスメーカー経由の設置は独自保証のため対象外とされている。豪雪地域の案件では、この案内があることを前提に話す。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "京セラ 重要なお知らせ",
+    "verified_by": null
+  },
+  {
+    "code": "PA-001",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "パナソニックの「創蓄連携システム」とは、公式の説明では？",
+    "choices": [
+      "太陽光発電と蓄電池を連携させて、電気を効率よく使うシステム",
+      "蓄電池だけのシステム",
+      "太陽光パネルの名前",
+      "HEMSの名前"
+    ],
+    "answer_index": 0,
+    "explanation": "公式は「太陽光発電と蓄電池を上手く連携させ、より効率よく電気を活用できます」と説明。停電時は天井照明や冷蔵庫などに自動で給電可能とある。",
+    "talk_example": "「太陽光と蓄電池をつないで、つくった電気を無駄なく使う形です」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-002",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "パナソニック 創蓄連携システムT の構成として、公式に書かれているのは？",
+    "choices": [
+      "蓄電容量9.7kWh・全回路構成で、停電時の自立出力は最大5.5kVA、100/200V標準搭載",
+      "特定負荷のみで100Vだけ",
+      "容量は3.5kWhのみ",
+      "停電時は使えない"
+    ],
+    "answer_index": 0,
+    "explanation": "本体ユニットはパワーステーション LJPB32D。同時に使える合計は5.5kVAまで。蓄電池ユニットは LJB3497（9.7kWh・屋側）。",
+    "talk_example": "「このタイプは全回路で、200Vにも対応しています。ただし同時に使えるのは合計5.5kVAまでです」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-003",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "パナソニック 創蓄連携システムS＋ の停電時の出力について、正しい説明は？",
+    "choices": [
+      "構成で変わる。単相2線で2.0kVAまたは2.75kVA、200V変換ユニットを付けた単相3線で4.0kVA",
+      "どの構成でも4kVAである",
+      "どの構成でも2kVAである",
+      "S＋に自立出力はない"
+    ],
+    "answer_index": 0,
+    "explanation": "本文と表で複数の数字が並ぶので、構成を言わずに数字だけ出さない。蓄電池ユニットの組み合わせで最大37.8kWhまで拡張できるとの記載もある。",
+    "talk_example": "「停電時の出力は構成で変わります。200Vまで使うなら変換ユニットが必要です」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-004",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "パナソニックの太陽電池モジュールの保証として、公式に書かれているのは？",
+    "choices": [
+      "モジュール出力25年保証、モジュール瑕疵15年保証（いずれも無償）",
+      "すべて10年",
+      "保証はない",
+      "出力保証のみ10年"
+    ],
+    "answer_index": 0,
+    "explanation": "出力は10年で81%未満、25年で72%未満が対象。システム機器瑕疵は15年。ただし保証を受けるには、当社が定めた登録施工店による設置工事であることと、別途の申請手続きが必要。",
+    "talk_example": "「モジュールの出力は25年の保証です。ただし登録施工店の工事と申請が条件になります」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-005",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "パナソニックのリチウムイオン蓄電システムに出る「点検停止のお知らせ」とは？",
+    "choices": [
+      "使用開始から約10.5年後、もしくは蓄電容量が初期の規定値以下になると表示される（LJB3497を除く）",
+      "故障したときだけ出る",
+      "保証が切れたときに出る",
+      "そのような表示はない"
+    ],
+    "answer_index": 0,
+    "explanation": "公式の保証ページの脚注に記載がある。10年以上使うお客様に関わる話なので、点検や交換の費用の話とあわせて先に伝えておく。",
+    "talk_example": "「10年半ほど経つと、点検のお知らせが出る仕組みになっています。そのときの費用も先にお伝えしておきます」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-006",
+    "test_type": "basic100",
+    "category": "A_basic",
+    "tags": [],
+    "question": "パナソニックの太陽電池モジュール MODULUS ブラックモデルについて、公式に書かれているのは？",
+    "choices": [
+      "N型バックコンタクトで、MS470αはモジュール変換効率23.5%・公称最大出力470W",
+      "変換効率は30%を超える",
+      "出力は100Wまで",
+      "ラインナップは1種類だけ"
+    ],
+    "answer_index": 0,
+    "explanation": "MS265α（22.0%・265W）、MS130α（20.6%・130W）、MS470α（23.5%・470W）。2025年5月21日発売。変換効率の算出式も脚注に記載がある。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "PA-007",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "お客様から「パナソニックは太陽電池から撤退したのでは」と聞かれたときの正しい対応は？",
+    "choices": [
+      "公式サイトでは撤退の記載を確認できていないため断定せず、確認してから答える",
+      "撤退したと答える",
+      "撤退していないと言い切る",
+      "知らないと言って話を変える"
+    ],
+    "answer_index": 0,
+    "explanation": "読んだ公式ページには撤退の記載が見当たらず、2025年5月21日発売の新製品が掲載されている。一方で、撤退の発表が無いとも確認できていない。どちらにも断定できる根拠が無いので、調べてから答える。",
+    "talk_example": "「その点は確認してお答えします。いま公式に出ている情報だけでお伝えするわけにいかないので、調べさせてください」",
+    "difficulty": 2,
+    "source_note": "パナソニック公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-001",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "HUAWEIの住宅用蓄電システム LUNA2000-7/14/21-NHS1 の容量は？",
+    "choices": [
+      "定格7.1／14.3／21.5kWh、使用可能6.9／13.8／20.7kWh",
+      "7／14／21kWhちょうど",
+      "5／10／15kWhのみ",
+      "容量の記載がない"
+    ],
+    "answer_index": 0,
+    "explanation": "定格容量と使用可能容量が仕様表で分けて書かれている。別シリーズのLUNA2000-5/10/15-NHS0は実効容量5／10／15kWhと記載。",
+    "talk_example": "「定格21.5kWhの機種ですと、実際に使えるのは20.7kWhと書かれています」",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-002",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "HUAWEI SUN2000-4.95K-LB1-NH の自立出力は？",
+    "choices": [
+      "単相3線で定格4.95kVA（片相2.475kVA）。2台並列で最大9.9kVA",
+      "単相2線で2kVA",
+      "10kVA",
+      "自立出力はない"
+    ],
+    "answer_index": 0,
+    "explanation": "住宅用のソリューションページには「全負荷トランス内蔵」「全負荷用分電盤」の記載がある。一方で「200V」という語は読んだ範囲のページで確認できていない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-003",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "HUAWEIの保証年数を聞かれたときの正しい対応は？",
+    "choices": [
+      "公式サイト内で記載が食い違っているため断定せず、保証書で確認してから答える",
+      "20年と言い切る",
+      "10年と言い切る",
+      "保証は無いと答える"
+    ],
+    "answer_index": 0,
+    "explanation": "製品ページはパワコン最長20年・蓄電池最大15年と表示する一方、住宅用ソリューションのよくある質問は「SUN2000-4.95シリーズ及びLUNA2000シリーズの蓄電池に関しては10年保証、その他の製品は5年保証」としている。どちらかを言い切ると事実と異なる説明になるおそれがある。",
+    "talk_example": "「保証年数は保証書で確認してお答えします。公開されている資料で記載が分かれているので、正確なところをお調べします」",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-004",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "HUAWEIの延長保証について、公式に書かれている条件は？",
+    "choices": [
+      "沿岸から500m以内の屋外設置は延長保証の対象外",
+      "塩害地域でも条件なく対象になる",
+      "屋内設置は対象外",
+      "条件の記載はない"
+    ],
+    "answer_index": 0,
+    "explanation": "通常のメーカー保証の対応は可能とされている。海の近くの案件では、延長保証が付かないことを先に伝える。",
+    "talk_example": "「海の近くですと、延長保証の対象外になります。そこは先にお伝えしておきます」",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-005",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "HUAWEIのJET認証について、公式に書かれているのは？",
+    "choices": [
+      "4.95シリーズのパワコンとLUNA2000シリーズの蓄電池のみ認証を受けており、その他は非認証",
+      "全製品が認証を受けている",
+      "認証は不要である",
+      "記載がない"
+    ],
+    "answer_index": 0,
+    "explanation": "住宅用ソリューションのよくある質問に記載がある。認証の有無は系統連系の手続きに関わるので、扱う型番がどちらかを確認する。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HW-006",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "HUAWEIの住宅用の太陽光パネルについて、公式サイトで確認できることは？",
+    "choices": [
+      "住宅用の太陽光パネル製品は、読んだ公式ページには見当たらない",
+      "自社製パネルが主力である",
+      "変換効率30%のパネルがある",
+      "パネルのみを扱っている"
+    ],
+    "answer_index": 0,
+    "explanation": "公式サイトの住宅用ソリューションに掲載があるのはパワコン、蓄電システム、オプティマイザ。パネルは他社のものと組み合わせる前提になる。「HUAWEIのパネル」と言わないこと。",
+    "talk_example": "「HUAWEIはパワコンと蓄電池のメーカーです。パネルは別のメーカーのものを組み合わせます」",
+    "difficulty": 2,
+    "source_note": "HUAWEI FusionSolar 公式サイト（2026-12-23参照）",
+    "verified_by": null
   }
 ]
