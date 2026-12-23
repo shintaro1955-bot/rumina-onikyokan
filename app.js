@@ -4636,7 +4636,7 @@ const FIGURES = {
       <polyline points="${d.map((p, i) => `${px(i)},${py(p[1])}`).join(' ')}" fill="none" stroke="#e11d48" stroke-width="2.5"/>
       ${d.map((p, i) => `<circle cx="${px(i)}" cy="${py(p[1])}" r="3.2" fill="#e11d48"/>
         ${i % 2 === 0 ? `<text x="${px(i)}" y="${y0 + 15}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${p[0]}</text>` : ''}`).join('')}
-      <text x="${px(0) + 8}" y="${py(21.39) + 4}" font-size="11.5" fill="#e11d48" font-weight="700">21.39</text>
+      <text x="${px(0) + 2}" y="${py(21.39) - 9}" font-size="11.5" fill="#e11d48" font-weight="700">21.39</text>
       <text x="${px(6)}" y="${py(34.0) - 8}" font-size="11.5" fill="#e11d48" font-weight="700" text-anchor="middle">34.00</text>
       ${note.map((t, i) => `<text x="0" y="${180 + i * 15}" font-size="11.5" fill="currentColor" opacity=".7">${t}</text>`).join('')}
     </svg>`;
@@ -4650,7 +4650,10 @@ const FIGURES = {
     const py = (v) => y0 - (v / max) * h;
     const n1 = WR('およそ3分の1。買取単価は設備価格の低下に合わせて見直されてきたものです。', W, 11.5);
     const n2 = WR('年度ごとに改定されます。当年度の確定値は必ず公表資料で確認してください。', W, 11.5);
-    const H = 172 + (n1.length + n2.length) * 15 + 4;
+    /* 年の目盛りは y0+15=165（11px）なので下端は約168。
+       注記をそこから始めると1pxかぶる。8px下げて184から置く。 */
+    const NY = 184;
+    const H = NY - 4 + (n1.length + n2.length) * 15 + 4;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="住宅用太陽光の買取単価の推移">
       <text x="0" y="13" font-size="12.5" fill="currentColor" opacity=".65">住宅用（10kW未満）の買取単価（円/kWh）</text>
       ${[10, 20, 30, 40].map(v => `<line x1="${x0}" y1="${py(v)}" x2="${x0 + w}" y2="${py(v)}" stroke="currentColor" opacity=".12"/>
@@ -4658,10 +4661,10 @@ const FIGURES = {
       <polyline points="${d.map((p, i) => `${px(i)},${py(p[1])}`).join(' ')}" fill="none" stroke="#0f7a45" stroke-width="2.5"/>
       ${d.map((p, i) => `<circle cx="${px(i)}" cy="${py(p[1])}" r="3.2" fill="#0f7a45"/>
         ${i % 2 === 0 ? `<text x="${px(i)}" y="${y0 + 15}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${p[0]}</text>` : ''}`).join('')}
-      <text x="${px(0) + 6}" y="${py(48) + 4}" font-size="11.5" fill="#0f7a45" font-weight="700">48</text>
+      <text x="${px(0) + 2}" y="${py(48) - 9}" font-size="11.5" fill="#0f7a45" font-weight="700">48</text>
       <text x="${px(7) - 6}" y="${py(16) - 8}" font-size="11.5" fill="#0f7a45" font-weight="700" text-anchor="end">16</text>
-      ${n1.map((t, i) => `<text x="0" y="${176 + i * 15}" font-size="11.5" fill="#b45309" font-weight="700">${t}</text>`).join('')}
-      ${n2.map((t, i) => `<text x="0" y="${180 + n1.length * 15 + i * 15}" font-size="11.5" fill="currentColor" opacity=".7">${t}</text>`).join('')}
+      ${n1.map((t, i) => `<text x="0" y="${NY + i * 15}" font-size="11.5" fill="#b45309" font-weight="700">${t}</text>`).join('')}
+      ${n2.map((t, i) => `<text x="0" y="${NY + 4 + n1.length * 15 + i * 15}" font-size="11.5" fill="currentColor" opacity=".7">${t}</text>`).join('')}
     </svg>`;
   },
 
