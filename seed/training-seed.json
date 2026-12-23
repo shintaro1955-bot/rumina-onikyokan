@@ -8097,7 +8097,9 @@
     "code": "NE-002",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "事業譲渡について、お客様に聞かれたときの答え方として正しいのは？",
     "choices": [
       "公式の記載のまま伝える。保証対応は譲渡先グループの下で継続される予定と書かれていることも含める",
@@ -8135,7 +8137,9 @@
     "code": "NE-004",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "「漆黒（SHIKKOKU）」の出力・変換効率・製品保証の組み合わせとして正しいのは？",
     "choices": [
       "490W・24.5%・製品保証25年（両面ガラス構造のため、この機種だけ従来の15年から延長）",
@@ -8154,7 +8158,9 @@
     "code": "NE-005",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "防眩モデル「墨黒（BOKKOKU）」の光沢度について、正しい伝え方は？",
     "choices": [
       "同社がJIS Z 8741に準拠して測った参考値であることを添えて言う",
@@ -8173,7 +8179,9 @@
     "code": "NE-006",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "「墨黒225W（NER048M225H-NGAG）」について、2026年12月時点で正しいのは？",
     "choices": [
       "受注開始は2027年3月4日、納品は2027年4月上旬からの予定で、まだ納品が始まっていない",
@@ -8192,7 +8200,9 @@
     "code": "NE-007",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "東京都の「機能性PV」認定について、正しい説明は？",
     "choices": [
       "東京都の制度で、認定製品は令和8年度の補助事業で助成額が最大5万円/kW上乗せされる",
@@ -8230,7 +8240,9 @@
     "code": "NE-009",
     "test_type": "basic100",
     "category": "C_equipment",
-    "tags": [],
+    "tags": [
+      "safety_law"
+    ],
     "question": "累計出荷2GWに添えられた「原子力発電所2基分」「年間約120万トンのCO2削減」の扱いは？",
     "choices": [
       "東京電力「東京電力報」を参照した同社の換算であることを添えて言う",
