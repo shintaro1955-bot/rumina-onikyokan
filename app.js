@@ -5004,6 +5004,52 @@ const FIGURES = {
         <text x="18" y="${+y + 34}" font-size="12.5" fill="currentColor" opacity=".75">${b}</text>`).join('')}
     <text x="0" y="182" font-size="13" fill="currentColor" opacity=".85">パナソニックの公式発表は「生産から撤退、販売は継続」。ここを分けて言えること。</text>
   </svg>`,
+
+  /* ---- 撤退と倒産（L2-27）の図。数値はすべて各社公式発表と東京商工リサーチの公表資料 ---- */
+
+  // 4社が何をやめて、何を続けているか
+  tettaiMap: () => {
+    const rows = [
+      ['パナソニック', '2021.02.01', '太陽電池の生産', '販売は継続（国内は生産委託）'],
+      ['三菱電機', '2019.11.15', '自社ブランドの製造・販売', '保証・アフターは従来どおり'],
+      ['東芝', '2023.02.03', '住宅用の新規販売', 'アフターはエクソルへ移管'],
+      ['ソーラーフロンティア', '2021.10.12', '国富工場での自社生産', '販売・O&M・リサイクルは継続'],
+    ];
+    const H = 40;
+    return `<svg viewBox="0 0 560 ${72 + rows.length * H}" width="100%" role="img" aria-label="撤退した4社が何をやめて何を続けているか">
+      <text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">各社の公式発表より。やめた範囲が会社ごとに違う</text>
+      <text x="0" y="34" font-size="11.5" fill="currentColor" opacity=".55" font-weight="700">会社／発表日</text>
+      <text x="212" y="34" font-size="11.5" fill="#e11d48" font-weight="700">やめたこと</text>
+      <text x="382" y="34" font-size="11.5" fill="#0f7a45" font-weight="700">続いていること</text>
+      ${rows.map(([n, d2, stop, go], i) => `<g transform="translate(0,${42 + i * H})">
+        <line x1="0" y1="0" x2="560" y2="0" stroke="currentColor" stroke-opacity=".12"/>
+        <text x="0" y="18" font-size="13" fill="currentColor" font-weight="700">${n}</text>
+        <text x="0" y="34" font-size="11.5" fill="currentColor" opacity=".6">${d2}</text>
+        <text x="212" y="22" font-size="12.5" fill="#e11d48">${stop}</text>
+        <text x="382" y="22" font-size="12.5" fill="#0f7a45">${go}</text>
+      </g>`).join('')}
+      <text x="0" y="${64 + rows.length * H}" font-size="12.5" fill="currentColor" opacity=".8">理由はいずれも価格競争。製品に欠陥があったから、ではない。</text>
+    </svg>`;
+  },
+
+  // 太陽光関連事業者の倒産件数（東京商工リサーチ）
+  tosan: () => {
+    const d = [[2015, 60], [2016, 65], [2017, 73], [2018, 78], [2019, 86], [2020, 54]];
+    const max = 95, x0 = 44, y0 = 168, w = 460, h = 120;
+    const px = i => x0 + i * (w / (d.length - 1));
+    const py = v => y0 - (v / max) * h;
+    return `<svg viewBox="0 0 560 232" width="100%" role="img" aria-label="太陽光関連事業者の倒産件数の推移">
+      <text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">出典：東京商工リサーチ TSRデータインサイト（年度）</text>
+      <line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="currentColor" stroke-opacity=".25"/>
+      <polyline points="${d.map((p, i) => px(i) + ',' + py(p[1])).join(' ')}" fill="none" stroke="#e11d48" stroke-width="2.5"/>
+      ${d.map((p, i) => `<circle cx="${px(i)}" cy="${py(p[1])}" r="4" fill="${p[1] === 86 ? '#e11d48' : 'var(--surface)'}" stroke="#e11d48" stroke-width="2"/>
+        <text x="${px(i)}" y="${py(p[1]) - 11}" font-size="12" fill="currentColor" font-weight="700" text-anchor="middle">${p[1]}</text>
+        <text x="${px(i)}" y="${y0 + 17}" font-size="11.5" fill="currentColor" opacity=".7" text-anchor="middle">${p[0]}</text>`).join('')}
+      <text x="0" y="${y0 + 42}" font-size="13" fill="currentColor" font-weight="700">2019年度は過去10年で最多の86件。2020年度は54件に減ったが、負債総額は461億3,500万円で過去最大。</text>
+      <text x="0" y="${y0 + 62}" font-size="12.5" fill="#e11d48" font-weight="700">原因の約7割は販売不振（2020年度は54件中37件）。</text>
+    </svg>`;
+  },
+
 };
 
 /* 教材の目次（読み物）→ 1章を開く。一問一答はその後ろに置く。 */

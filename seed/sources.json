@@ -259,5 +259,41 @@
     "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
     "where": "https://www.enetelus.jp/products/eibs_no8.html ／ https://www.enetelus.jp/eibs_no8/",
     "note": "正式名称はダイヤゼブラ電機株式会社（旧 田淵電機）。ブランド名はEneTelus（エネテラス）。「ダイヤセブラ」ではない。保証年数は読んだページでは確認できていない。"
+  },
+  {
+    "id": "mitsubishi-tettai",
+    "name": "三菱電機「自社ブランド太陽光発電システムの製造・販売を終了し、京セラ株式会社とのパートナー連携を開始」",
+    "kind": "メーカー公式サイト",
+    "updated": "2019-11-15",
+    "updatedNote": "ニュースリリースの日付",
+    "where": "https://www.mitsubishielectric.co.jp/ja/pr/pdf/2019/1115.pdf ／ お客様向け案内 https://www.mitsubishielectric.co.jp/service/taiyo/support/pdf/discontinued.pdf",
+    "note": "製造・販売の終了であり、アフターサービスと保証は従来から変更なしと明記されている。"
+  },
+  {
+    "id": "toshiba-tettai",
+    "name": "東芝エネルギーシステムズ「住宅用太陽光発電システム事業のアフターサービス業務の移管について」",
+    "kind": "メーカー公式サイト",
+    "updated": "2023-02-03",
+    "updatedNote": "ニュースリリースの日付",
+    "where": "https://www.global.toshiba/jp/news/energy/2023/02/news-20230203-01.html",
+    "note": "住宅用の新規販売を終息し、アフターサービス業務を株式会社エクソルへ譲渡。産業用太陽光と次世代太陽電池には注力を継続と記載。"
+  },
+  {
+    "id": "idemitsu-sf-tettai",
+    "name": "出光興産・ソーラーフロンティア「ソーラーフロンティア株式会社の事業構造改革について」",
+    "kind": "メーカー公式サイト",
+    "updated": "2021-10-12",
+    "updatedNote": "ニュースリリースの日付",
+    "where": "https://www.idemitsu.com/jp/news/2021/211012.html",
+    "note": "国富工場でのCIS薄膜太陽電池の生産を2022年6月末を目途に終了。結晶シリコン系太陽電池のOEM調達へ移行し、販売・O&M・リサイクルは継続。国富工場も国富事業所として品質保証・アフターメンテナンスの拠点を継続すると記載。"
+  },
+  {
+    "id": "tsr-solar-tosan",
+    "name": "東京商工リサーチ TSRデータインサイト「太陽光関連事業者」の倒産状況",
+    "kind": "調査会社の公表資料",
+    "updated": "2021-04-12",
+    "updatedNote": "2020年度の集計。公表日",
+    "where": "https://www.tsr-net.co.jp/data/detail/1190601_1527.html",
+    "note": "引用するときは「東京商工リサーチ TSRデータインサイト」と出典を明示する決まり。社名の短縮表記はできない。個別企業名ではなく件数と原因の統計。"
   }
 ]
