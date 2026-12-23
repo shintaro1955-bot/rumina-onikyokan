@@ -933,6 +933,11 @@ const server = createServer(async (req, res) => {
         const meC = currentUser(req); if (!meC) return json(res, 401, { error: 'ログインが必要です' });
         return json(res, 200, { ok: true, rows: training.curricula(meC.username) });
       }
+      /* メーカーごとの特徴（早見）。中身は章と同じ段の縛りで出す */
+      if (path === '/api/training/makers' && req.method === 'GET') {
+        const meMk = currentUser(req); if (!meMk) return json(res, 401, { error: 'ログインが必要です' });
+        return json(res, 200, { ok: true, rows: training.makers(meMk.username) });
+      }
       /* 勉強コーナー：用語集 */
       if (path === '/api/training/glossary' && req.method === 'GET') {
         const meG = currentUser(req); if (!meG) return json(res, 401, { error: 'ログインが必要です' });
