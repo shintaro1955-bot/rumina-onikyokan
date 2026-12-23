@@ -5522,6 +5522,66 @@ const FIGURES = {
       e: '受注開始2027年3月4日、納品2027年4月上旬から（予定）。「もう入ります」と言わない。', c: '#e11d48' },
   ], '載るかどうかは設計で決まります。その場で枚数を確定しないこと。'),
 
+  /* L2-31 §1 専用。お客様に「この紙は何ですか」と聞かれる場面があるので、
+     単線結線図が申込書類の束の中のどこに座っているかを先に出す。 */
+  renkeiShorui: () => FIGURES.__list('低圧の系統連系で出す書類（東北電力ネットワークの様式）', [
+    { t: 'PCS様式1　単線結線図', d: 'どの機器がどの順でつながるかを1本線で描いた図。引込口配線・屋内配線の亘長と太さも書く。',
+      e: 'この章で読めるようになるのがこれ。作るのは施工側。', c: '#0f7a45' },
+    { t: 'PCS様式3　屋内配線による電圧上昇簡易計算書', d: '屋内配線で電圧がどれだけ上がるかを計算する紙。',
+      e: '様式1に書いた亘長と太さが、そのままここに効く。', c: '#0f7a45' },
+    { t: 'PCS様式2・様式4・様式5', d: '様式2は保護継電器整定一覧表、様式4は出力制御機能付PCS仕様等確認書、様式5はその他資料。様式4は電力会社の指令による出力制御のためのもので、電圧上昇抑制とは別の話。',
+      e: '2つを混ぜて説明しない。', c: '#0f7a45' },
+    { t: '認証証明書（写）', d: 'PCSが認証品か非認証品かで、必要な書類が変わる。',
+      e: '非認証品のときは単線結線図にも「非認証品」と記載する。', c: '#e11d48' },
+  ], '様式も記載項目も電力会社ごとに違います。申込先の最新様式を見ること。'),
+
+  /* L2-31 §2 専用。1本線でどうつながるかを、図そのもので見せる。
+     線の向きは「パネル→パワコン→分電盤→計器→引込」で、戻る電気の向きに合わせる。 */
+  tansenZu: () => {
+    const W = FIGW, WR = FIGURES.__wrapT;
+    const box = [
+      ['パネル', '直流'], ['パワコン', '直流→交流'], ['分電盤', '主開閉器'], ['電力量計', '売電／買電'], ['引込口', '電線路へ'],
+    ];
+    const BH = 30, GAP = 9;
+    const tail = WR('屋内配線の亘長（長さ）と太さを、この図に書きます。パワコンと分電盤の間が長いほど、パワコンの手元の電圧は上がります。', W - 4, 12);
+    const note = WR('九州電力の参考資料は「解列箇所（遮断器種別・容量）、パワコン等の発電設備、分電盤、負荷、計器、変圧器等を明記したもの」としています。', W - 4, 11.5);
+    const H = 22 + box.length * (BH + GAP) + 10 + tail.length * 16 + 8 + note.length * 15 + 6;
+    let y = 22;
+    const body = box.map(([n, sub], i) => {
+      const top = y; y += BH + GAP;
+      const arrow = i < box.length - 1
+        ? `<path d="M${W / 2} ${top + BH} l0 ${GAP - 2}" stroke="#0f7a45" stroke-width="2"/>
+           <path d="M${W / 2 - 3.5} ${top + BH + GAP - 5} l3.5 4 3.5-4" fill="none" stroke="#0f7a45" stroke-width="2"/>` : '';
+      return `<rect x="0" y="${top}" width="${W}" height="${BH}" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+        <text x="12" y="${top + 19}" font-size="13" fill="currentColor" font-weight="700">${n}</text>
+        <text x="${W - 12}" y="${top + 19}" font-size="11.5" fill="currentColor" opacity=".6" text-anchor="end">${sub}</text>
+        ${arrow}`;
+    }).join('');
+    const yT = y + 6;
+    const yN = yT + tail.length * 16 + 8;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="単線結線図に並ぶもの">
+      <text x="0" y="13" font-size="12.5" fill="currentColor" opacity=".65">電気が戻っていく向きに並べたところ</text>
+      ${body}
+      ${tail.map((t, i) => `<text x="0" y="${yT + i * 16}" font-size="12" fill="currentColor" font-weight="700">${t}</text>`).join('')}
+      ${note.map((t, i) => `<text x="0" y="${yN + i * 15}" font-size="11.5" fill="currentColor" opacity=".7">${t}</text>`).join('')}
+    </svg>`;
+  },
+
+  /* L2-31 §5 専用。101±6V・整定値の式・2%・75%を1枚にまとめる。
+     数字の出どころが会社ごとに違うので、どれが誰の資料かを行ごとに書く。 */
+  avrShikii: () => FIGURES.__list('電圧の決まりと、整定値の決め方', [
+    { t: '低圧は 101V±6V ／ 202V±20V', d: '関西電力の資料が、電気事業法第26条・電気事業法施行規則第44条を根拠として挙げている。',
+      e: '100Vの標準電圧なら 95V〜107V。上限は107V。', c: '#0f7a45' },
+    { t: '整定値 ＝ 107V ＋ 屋内配線等での電圧上昇値', d: '電圧規制点からパワコンまでの屋内配線で上がる分を足して決める（関西電力）。',
+      e: 'ダイヤゼブラ電機の単相パワコンは出荷値109V、設定範囲107〜112V（0.5V刻み）。', c: '#0f7a45' },
+    { t: 'ΔVが標準電圧の2%を超えたら', d: '東北電力ネットワークは、屋内配線の太物化や、屋内配線長が短くなるようPCS設置場所の変更等を検討するとしている。',
+      e: 'パワコンの置き場所は、音と放熱だけで決まる話ではない。', c: '#0f7a45' },
+    { t: '「出力抑制の75%は配線が原因」とは言わない', d: '関西電力の資料の75%程度は、H25年度（2013年度）に申出を受けて対応した分の内訳。',
+      e: '全国の最新統計ではない。年度を落として言わないこと。', c: '#e11d48' },
+    { t: '整定値を上げれば済む話でもない', d: 'ダイヤゼブラ電機は、整定値を高くすると屋内の電圧が上昇し、家庭内の電気機器の寿命低下などを引き起こす恐れがある、としている。',
+      e: '引き上げは隣接のお客様の供給電圧が適正範囲を逸脱しない範囲で。協議の窓口は販売店。', c: '#e11d48' },
+  ], '電圧上昇抑制は自動で解除されます。「絶対に起きません」とは言えません。'),
+
   makerMap: () => {
     const W = FIGW, WR = FIGURES.__wrapT;
     const rows = [
@@ -6037,18 +6097,39 @@ function lsBody(text) {
      この教材の文体では禁止は「〜ないこと。」で閉じるので、その形ごと拾う。
      110字超の節146のうち、折りたたまれるのは106→89に減るだけで、
      注意書きが隠れる節は13→0になる。 */
-  const MUST_READ = /禁止|違反|してはならない|言ってはいけない|行政処分|無効|根拠が|確認してから|ないこと。|ないこと\*|言わない|断定|広げない|決めつけ|事実と違う|取り違え/;
+  const MUST_READ = /禁止|違反|してはならない|言ってはいけない|行政処分|無効|根拠が|確認してから|ないこと。|ないこと\*|言わない|断定|広げない|決めつけ|事実と違う|取り違え|とは言えません|しか行えません|触らない|安請け合い|恐れがあ/;
   if (t.length <= LIMIT || MUST_READ.test(t)) return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(t)}</div>`;
   // 句点で切って、最初のひとまとまりだけ先に見せる
-  let cut = t.slice(0, LIMIT);
-  const p = cut.lastIndexOf('。');
-  if (p > 40) cut = t.slice(0, p + 1);
-  const rest = t.slice(cut.length);
+  const p = t.slice(0, LIMIT).lastIndexOf('。');
+  /* 句点が見つからない節は畳まない。文の途中で切ると、
+     「大きいほど良い、という売り方はしません。」が
+     「という売り方は」で切れて、意味が反対に読めてしまう。 */
+  if (p <= 40) return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(t)}</div>`;
+  const cut = t.slice(0, p + 1);
+
+  /* 最後の一文は畳まない。
+     この教材の節は、事実を並べたあと最後の一文で「だからこうする」を言う形で
+     書いてある。頭だけ見せて残りを畳む作りだと、そのいちばん読ませたい一文が
+     いつも「くわしく読む」の中に入る。禁止の語を並べて拾う方法だと、
+     「現地を見る前に確定しません。」「数字を出すなら基準日とセットで、
+     分からなければ出しません。」のような書き方がすり抜け続けた。
+     語を増やして追いかけるのをやめて、置き場所で決める。 */
+  const body = t.slice(cut.length);
+  /* 末尾の ** を外してから最後の句点を探す。つけたままだと
+     「**…売り方はしません。**」の句点が末尾と見なされず、
+     その一文ごと畳まれる側に入ってしまう。 */
+  const endLen = body.replace(/[*\s]+$/, '').length;
+  const q = body.lastIndexOf('。', endLen - 2);
+  const mid = q > 0 ? body.slice(0, q + 1) : '';
+  const tailLine = q > 0 ? body.slice(q + 1) : body;
+  if (!mid) return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(t)}</div>`;
+
   return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(cut)}</div>
     <details style="margin-top:4px">
       <summary style="font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;padding:12px 0;min-height:44px;display:flex;align-items:center;list-style:none">くわしく読む</summary>
-      <div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:4px">${lsEm(rest)}</div>
-    </details>`;
+      <div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:4px">${lsEm(mid)}</div>
+    </details>
+    <div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:4px">${lsEm(tailLine)}</div>`;
 }
 
 function lsRender() {
