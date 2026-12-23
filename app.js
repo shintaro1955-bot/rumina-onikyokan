@@ -2947,13 +2947,29 @@ function viewTraining() {
 /* ヒーローは研修トップの顔。章や受験の画面にまで出ると、毎回同じ絵を越えてから
    本文に入ることになり、いま何をしているのかが分からなくなる。 */
 function trHero(show) { const el = document.getElementById('trHero'); if (el) el.style.display = show ? '' : 'none'; }
+
+/* 研修の面（trWrap）に、あとから書き込む人のための整理券。
+
+   nav('training') は同期だが、その中で呼ばれる loadTraining() は
+   研修の一覧を取りに行ってから書き込む。だから nav のすぐあとに
+   別の中身（カリキュラム・メーカー早見・章）を書くと、あとから
+   届いた loadTraining() の書き込みに上書きされて、研修のトップに
+   戻ってしまう。回線が遅いほど起きやすい（本番で実際に起きた）。
+
+   そこで、書く前に券を取る。取ったあとに別の人が券を取ったら、
+   自分の書き込みはやめる。いちばん新しく券を取った人だけが書く。 */
+let TR_CLAIM = 0;
+function trClaim() { return ++TR_CLAIM; }
+function trMine(n) { return n === TR_CLAIM; }
 window.trHero = trHero;
 
 async function loadTraining() {
   trHero(true);
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  const claim = trClaim();
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
-  let d; try { d = await API.trainingOverview(); } catch (e) { wrap.innerHTML = `<div class="fo-card" style="padding:20px;color:#e11d48">${esc(e.message)}</div>`; return; }
+  let d; try { d = await API.trainingOverview(); } catch (e) { if (trMine(claim)) wrap.innerHTML = `<div class="fo-card" style="padding:20px;color:#e11d48">${esc(e.message)}</div>`; return; }
+  if (!trMine(claim)) return;   // 待っている間に別の中身が入った。上書きしない
   window.__trOverview = d;   // 受験前の確認で、合格条件と再受験の決まりを出すのに使う
   // 合格した直後に段が変わる。ナビの鍵もその場で開ける（再ログインを待たせない）。
   if ((window.__user || {}).role !== 'owner') {
@@ -5704,6 +5720,7 @@ async function curriOpen(key) {
   if (typeof nav === 'function') await nav('training');
   await new Promise(r => setTimeout(r, 60));
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trClaim();   // nav() が始めた読み込みに上書きされないよう、ここで券を取る
   trHero(false);
   const left = c.items.filter(x => !x.open);
   wrap.innerHTML = `<div class="fo-card" style="padding:20px">
@@ -5803,6 +5820,7 @@ async function makerOpen(key) {
   if (typeof nav === 'function') await nav('training');
   await new Promise(r => setTimeout(r, 60));
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trClaim();   // nav() が始めた読み込みに上書きされないよう、ここで券を取る
   trHero(false);
   wrap.innerHTML = `<div class="fo-card" style="padding:20px">
     <button onclick="nav('training')" aria-label="研修の画面に戻る"
@@ -5823,6 +5841,7 @@ async function makerAll() {
   if (typeof nav === 'function') await nav('training');
   await new Promise(r => setTimeout(r, 60));
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trClaim();   // nav() が始めた読み込みに上書きされないよう、ここで券を取る
   trHero(false);
   const card = m => `<div style="margin-top:9px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface)">
     <div style="display:flex;gap:9px;align-items:baseline;flex-wrap:wrap">
@@ -5991,6 +6010,7 @@ function lsEm(t) { return lsEsc(t).replace(/\*\*([^*]+)\*\*/g, '<b style="color:
 async function trLesson(code) {
   trHero(false);
   const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trClaim();   // 研修トップの読み込みが戻ってきても、章を上書きさせない
   wrap.innerHTML = `<div class="fo-card muted" style="padding:20px" role="status">開いています…</div>`;
   let d; try { d = await API.trainingLesson(code); }
   catch (e) { wrap.innerHTML = `<div class="fo-card" style="padding:20px;color:#e11d48" role="alert">${lsEsc(e.message)}</div>`; return; }
