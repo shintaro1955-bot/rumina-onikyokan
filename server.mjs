@@ -832,9 +832,10 @@ const server = createServer(async (req, res) => {
       if (path === '/api/training/study' && req.method === 'GET') {
         const meS = currentUser(req); if (!meS) return json(res, 401, { error: 'ログインが必要です' });
         const st = Math.max(1, Math.min(4, +(url.searchParams.get('step') || 1)));
-        // 自分が到達していない段の教材は出さない（順番に学ばせる）
+        // 自分が到達していない段の教材は出さない（順番に学ばせる）。
+        // 管理側は止めない。1章だけ開く /api/training/lesson と同じ線にする。
         let un = 1; try { un = training.unlockedStep(meS.username); } catch (e) {}
-        if (st > un) return json(res, 403, { error: `STEP${un}を通すと開きます`, unlocked: un });
+        if (!MANAGE_ROLES.includes(meS.role) && st > un) return json(res, 403, { error: `STEP${un}を通すと開きます`, unlocked: un });
         return json(res, 200, training.study(st));
       }
       /* 教材の1章。到達していない段のものは出さない。 */
