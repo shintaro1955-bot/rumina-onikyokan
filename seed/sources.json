@@ -250,5 +250,14 @@
     "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
     "where": "https://www.q-cells.jp/",
     "note": "読んだページ：トップ、パネル一覧、パワコン一覧、蓄電・HEMS一覧、ENERICH蓄電池、保証。ENERICHの保証開始日が、製品ページ（納品日から90日後）と保証ページ（180日後）で食い違っている。型番も仕様表（HWJ-BT1-B05）と性能表示ラベル（HWJ-BT1-H5B05）で表記が違う。"
+  },
+  {
+    "id": "enetelus-site",
+    "name": "ダイヤゼブラ電機 EneTelus 公式サイト",
+    "kind": "メーカー公式サイト",
+    "updated": null,
+    "updatedNote": "ページに更新日の記載なし。2026-12-23に参照",
+    "where": "https://www.enetelus.jp/products/eibs_no8.html ／ https://www.enetelus.jp/eibs_no8/",
+    "note": "正式名称はダイヤゼブラ電機株式会社（旧 田淵電機）。ブランド名はEneTelus（エネテラス）。「ダイヤセブラ」ではない。保証年数は読んだページでは確認できていない。"
   }
 ]

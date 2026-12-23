@@ -7665,5 +7665,165 @@
     "difficulty": 2,
     "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
     "verified_by": null
+  },
+  {
+    "code": "DZ-001",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "EIBS（アイビス）を作っているメーカーの正式名称とブランド名は？",
+    "choices": [
+      "ダイヤゼブラ電機株式会社（旧 田淵電機）。ブランド名はEneTelus（エネテラス）",
+      "ダイヤセブラ電機。ブランドはEIBS",
+      "田淵電機。ブランドはタブチ",
+      "ダイヤモンド電機。ブランドはダイヤ"
+    ],
+    "answer_index": 0,
+    "explanation": "「ダイヤセブラ」ではなく「ダイヤゼブラ」。親会社はダイヤモンドエレクトリックホールディングス。パワーコンディショナと太陽光発電システムのブランドがEneTelus。",
+    "talk_example": "「EIBSはダイヤゼブラ電機、旧田淵電機の製品です」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-002",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "EIBS No.8（恵比寿八）の蓄電容量について、公式の記載は？",
+    "choices": [
+      "蓄電池ユニット1台で定格7.7kWh（初期実効6.8kWh）。最大2台で15.4kWh",
+      "7.7kWhのみで増設できない",
+      "15.4kWhの1種類",
+      "容量の記載がない"
+    ],
+    "answer_index": 0,
+    "explanation": "蓄電池ユニットの型番はEOK-LB77-TK。初期実効容量6.8kWhはJIS C 4413で定義された算出方法による値。定格と初期実効は別の数字なので混ぜない。",
+    "talk_example": "「1台で定格7.7kWh、実際に使える初期実効が6.8kWhです。2台まで入れられます」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-003",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "EIBS No.8のパワーコンディショナのラインナップは？",
+    "choices": [
+      "EHK-S55MP3B（5.5kW・3回路）、EHK-S80MP4B（8.0kW・4回路）、EHK-S99MP5B（9.9kW・5回路）",
+      "5.5kWの1種類",
+      "9.9kWの1種類",
+      "パワコンは別売りで選べない"
+    ],
+    "answer_index": 0,
+    "explanation": "補助金申請のため、パワコンと蓄電池の組み合わせで6つのパッケージ型番（EKH6A〜EKH6F）が設定されている。パッケージ型番で補助金を申請する場合は、事前に出荷証明書の発行申請が必要。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-004",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "EIBS No.8の停電時（自立運転時）の出力について、公式の記載は？",
+    "choices": [
+      "単相3線式で最大5.5kVA、出力電圧101V/202V",
+      "単相2線式で2kVA",
+      "どの機種でも9.9kW",
+      "自立運転はできない"
+    ],
+    "answer_index": 0,
+    "explanation": "注記に「モーターで作動する機器や運転開始時に大きな電流が流れる機器は使用できない場合があります」とある。200Vが使えることと、何でも使えることは別なので、ここを飛ばさない。",
+    "talk_example": "「停電時は200Vも使えますが、モーターで動く機器は使えないことがあります」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-005",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "EIBS No.8の設置条件として、公式に書かれているのは？",
+    "choices": [
+      "設置場所は屋内外。使用環境温度はパワコン・蓄電池とも-20℃〜+50℃",
+      "屋内専用",
+      "屋外専用",
+      "寒冷地には設置できない"
+    ],
+    "answer_index": 0,
+    "explanation": "従来機から動作温度範囲を拡大し、寒冷地でも屋外設置が可能と記載。ただし周囲温度が高いと温度上昇抑制が働き出力が抑制される、という注記がある。防水防塵はIP55相当。",
+    "talk_example": "「この機種は寒冷地でも屋外に置けます。ただし暑いときは出力が抑えられます」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-006",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "EIBS No.8のJC-STARについて、公式に書かれているのは？",
+    "choices": [
+      "★1を取得しているが、システムバージョンR9.G7以前は非対応で、適合とするにはアップデートが必要",
+      "全バージョンが対応している",
+      "取得していない",
+      "ソフト更新は不要"
+    ],
+    "answer_index": 0,
+    "explanation": "JC-STARは経済産業省の方針にもとづきIPAが運営するセキュリティのラベリング制度。取得日2026年6月8日、有効期間2028年6月7日、ラベル識別番号2026060600002694。バージョンによって適合しないので、既設の機械の話をするときは確認する。",
+    "talk_example": "「セキュリティのラベルは取得していますが、ソフトのバージョンによっては更新が必要です」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-007",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "ダイヤゼブラ電機が「自己発火・延焼発火事故は過去一件も発生していません」と書いていることの正しい扱いは？",
+    "choices": [
+      "自社サイトの記載なので、そのまま引用する形で言い、第三者の保証のように言わない",
+      "他社より安全だと言ってよい",
+      "事故が起きないと言ってよい",
+      "保証されていると言ってよい"
+    ],
+    "answer_index": 0,
+    "explanation": "安全性の評価は自社の設計・試験にもとづく記載。第三者機関の認証や保証とは別のもの。「メーカーはこう書いています」という形にとどめる。",
+    "talk_example": "「メーカーの資料には、これまで発火事故は起きていないと書かれています」",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "DZ-008",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "2026年2月26日にダイヤゼブラ電機が出した告知は？",
+    "choices": [
+      "5.0kWhポータブル蓄電システム「ESC-C-S50B-LB」の点検に関するお知らせ",
+      "EIBS No.8のリコール",
+      "全製品の生産終了",
+      "値上げのお知らせ"
+    ],
+    "answer_index": 0,
+    "explanation": "対象はポータブル蓄電システムで、EIBSシリーズの住宅用蓄電システムではない。対象を広げて説明しないこと。ほかに2026年10月28日付で「EIBS保証書発行申請サイトの停止継続に伴うご案内」が出ている。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ダイヤゼブラ電機 EneTelus公式サイト（2026-12-23参照）",
+    "verified_by": null
   }
 ]
