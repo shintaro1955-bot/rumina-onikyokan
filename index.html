@@ -221,6 +221,11 @@
   #lbCurriList .lb-item{display:block;text-align:left;line-height:1.35}
   #lbCurriList .lb-item .cu-n{display:block;font-size:10.5px;font-weight:400;color:var(--muted);margin-top:2px}
   #lbCurriList .lb-item.cu-done .cu-n{color:var(--primary);font-weight:700}
+  /* メーカー早見。社名は1行、特徴は2行まで出す（玄関先で開くので、名前だけでは足りない） */
+  #lbMakerList .lb-item{display:block;text-align:left;line-height:1.35}
+  #lbMakerList .lb-item .mk-n{display:block;font-size:10.5px;font-weight:400;color:var(--muted);margin-top:2px}
+  #lbMakerList .lb-item.mk-locked{opacity:.45;cursor:not-allowed}
+  #lbMakerList .lb-item.mk-locked:hover{background:transparent;color:var(--muted)}
   #leftbar .prof{display:flex;align-items:center;gap:10px;padding:10px;margin-top:10px;border-top:1px solid var(--border)}
   #leftbar .prof img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid var(--border)}
 
@@ -359,6 +364,10 @@
     <div id="lbCurri" data-curri>
       <div class="lb-sec">商材別カリキュラム</div>
       <nav id="lbCurriList"><div class="muted" style="padding:8px 10px;font-size:11.5px">読み込んでいます…</div></nav>
+    </div>
+    <div id="lbMaker" data-curri>
+      <div class="lb-sec">メーカーごとの特徴</div>
+      <nav id="lbMakerList"><div class="muted" style="padding:8px 10px;font-size:11.5px">読み込んでいます…</div></nav>
     </div>
     <div data-owner>
       <div class="lb-sec">管理</div>

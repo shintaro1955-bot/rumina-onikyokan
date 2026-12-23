@@ -2430,6 +2430,7 @@ async function boot() {
   applyStage();
   nav(currentView);
   loadCurri();                 // 左の商材別カリキュラム（読めるかどうかを含めて作る）
+  loadMakers();                // 左のメーカー早見（同じく、読める段のぶんだけ中身が入る）
   updateSync();
   updateBell();
   if (!window.__bellTimer) window.__bellTimer = setInterval(updateBell, 60000);
@@ -5468,6 +5469,43 @@ const FIGURES = {
       e: '守らなければ違反。担当者を変えても、日を改めても、会社として同じ扱い。', c: '#e11d48' },
   ], '「第3条の2＝努力義務」と覚えないこと。強さの違う決まりが1つの条文に入っています。'),
 
+  /* L2-30 §1 専用。社名が長いので略されやすく、沿革の数字が公式の中で割れている。
+     書面に書くものと、断定してはいけないものを分けて出す。 */
+  neGaiyo: () => FIGURES.__list('ネクストエナジー（書面に書くこと／言わないこと）', [
+    { t: 'ネクストエナジー・アンド・リソース株式会社', d: '見積書・契約書・提案書にはこの表記で書く。',
+      e: '本社は長野県駒ヶ根市赤穂11465番地6。代表取締役社長 伊藤 敦。', c: '#0f7a45' },
+    { t: '設立と資本金は、公式の中で分かれている', d: '事業譲渡リリースの「当社の概要」は 設立2013年7月1日・資本金100百万円（2026年3月31日時点）。',
+      e: '@Pressの企業ページは 設立2003年12月・資本金268,000千円。どちらかを断定しない。', c: '#e11d48' },
+    { t: '「創業◯年」は使わない', d: '沿革の数字が割れているので、年数を自分の言葉で言うと食い違う。',
+      e: '聞かれたら「公式の記載が分かれているので確認します」と言って持ち帰る。', c: '#e11d48' },
+  ], '口頭で「ネクストエナジーさん」は構いません。書面だけは正式表記で。'),
+
+  /* L2-30 §2 専用。訪問先で必ず聞かれる話なので、3件の譲渡先と効力発生日を1枚にする。
+     伏せるのも煽るのもだめ、という線をここで見せる。 */
+  neJouto: () => FIGURES.__list('事業譲渡（いずれも効力発生日は2027年2月1日・予定）', [
+    { t: '住宅用ほか → エンバイオ・ホールディングス', d: '住宅用太陽光発電設備の開発・販売／産業用EPC／O&M／海外事業。契約2026年10月16日。',
+      e: '東証スタンダード 6092。商品に係る保証対応は同グループの下で継続される予定、とリリースに明記。', c: '#0f7a45' },
+    { t: '産業用ほか → ヴィクトン', d: '産業用の開発・販売（カーポートに係る販売事業を除く）とオフサイトPPA。契約2026年11月26日。',
+      e: '東証スタンダード 3840。住宅用とは引き継ぎ先が別。混ぜて話さない。', c: '#0f7a45' },
+    { t: 'オフグリッド → エンザパワー', d: '独立電源型の太陽光発電システムに係る事業。契約2026年12月9日。',
+      e: 'ENZAPOWERホールディングスが新会社を設立予定。', c: '#0f7a45' },
+    { t: 'まだ「予定」である', d: '株主総会の承認、建設業法に基づく承継認可、取引先の同意等が前提。',
+      e: '確定した事実ではない。「もう移りました」とも「潰れます」とも言わない。', c: '#e11d48' },
+  ], '伏せるのも、煽るのも、どちらもだめです。聞かれたら公式の記載のまま答えます。'),
+
+  /* L2-30 §5 専用。このメーカーは「屋根の面ごとに別の機種を置ける」のが軸なので、
+     面と機種と保証年数の対応を1枚で見せる。保証25年は漆黒だけ、を同じ図に入れる。 */
+  neYane: () => FIGURES.__list('屋根の面ごとに置き分ける（2026年10月22日から混在設置に対応）', [
+    { t: '大きな面 … 漆黒（SHIKKOKU）', d: 'NER108M490B-BF(D)　490W／変換効率24.5%／W1134×H1762×D30mm・21.5kg。',
+      e: '両面ガラス構造のため、この機種だけ製品保証25年。リニア出力保証30年・経済損失補償10年。', c: '#0f7a45' },
+    { t: '狭い面 … 狭小屋根向け', d: 'NER052M240F-NG 240W／21.7%（W768×H1435）、NER028M130F-NG 130W／21.1%（W768×H800）。',
+      e: '製品保証15年・リニア出力保証30年。メインは「当社比 約56%の省面積」という前提つきの表現。', c: '#0f7a45' },
+    { t: '北面 … 墨黒（BOKKOKU）', d: 'NER052M235F-NGAG 235W／21.3%、NER028M125F-NGAG 125W／20.3%。光沢度1.8（60度）。',
+      e: '光沢度は同社がJIS Z 8741に準拠して測った参考値。第三者機関の値ではない。', c: '#0f7a45' },
+    { t: '墨黒225Wは、まだ納品が始まっていない', d: 'NER048M225H-NGAG 225W／22.5%／光沢度1.5。',
+      e: '受注開始2027年3月4日、納品2027年4月上旬から（予定）。「もう入ります」と言わない。', c: '#e11d48' },
+  ], '載るかどうかは設計で決まります。その場で枚数を確定しないこと。'),
+
   makerMap: () => {
     const W = FIGW, WR = FIGURES.__wrapT;
     const rows = [
@@ -5698,6 +5736,124 @@ async function curriOpen(key) {
 window.curriOpen = curriOpen; window.loadCurri = loadCurri;
 
 /* ============================================================
+   メーカーごとの特徴（早見）
+
+   玄関先で「このメーカーは何が違うの」と聞かれたとき、章を頭から
+   読み直す時間はない。社名・ひとこと・言ってよいこと・気をつけること
+   の4つだけを出す。中身は章から取っているので、ここだけ直さない。
+
+   段の縛りは章と同じ。読めない段のメーカーは名前とひとことまでで、
+   中身はサーバーが返さない（画面で隠すだけだと通信を見れば読める）。
+   ============================================================ */
+let MAKERS_C = null;
+
+async function loadMakers() {
+  const box = document.getElementById('lbMakerList');
+  if (!box) return;
+  try { const d = await API.makers(); MAKERS_C = d.rows || []; }
+  catch (e) { box.innerHTML = `<div class="muted" style="padding:8px 10px;font-size:11.5px">読み込めませんでした</div>`; return; }
+  if (!MAKERS_C.length) { document.getElementById('lbMaker')?.style.setProperty('display', 'none'); return; }
+  const open = MAKERS_C.filter(m => m.open).length;
+  box.innerHTML =
+    `<button class="lb-item" onclick="makerAll()" title="扱うメーカーを横に並べて見る">
+      ${MK_ICON}<span>ぜんぶ並べて見る<span class="mk-n">${open}／${MAKERS_C.length}社ぶん読めます</span></span>
+    </button>` +
+    MAKERS_C.map(m => `<button class="lb-item${m.open ? '' : ' mk-locked'}"${m.open ? ` onclick="makerOpen('${m.key}')"` : ' disabled aria-disabled="true"'}
+      title="${lsEsc(m.open ? m.gist : 'STEP' + m.step + 'を通すと開きます')}">
+      <span>${lsEsc(m.call)}<span class="mk-n">${lsEsc(m.open ? m.gist : 'STEP' + m.step + 'を通すと開きます')}</span></span>
+    </button>`).join('');
+}
+
+const MK_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>`;
+
+async function mkRows() {
+  if (!MAKERS_C) { try { MAKERS_C = (await API.makers()).rows || []; } catch (e) { alert(e.message); return null; } }
+  return MAKERS_C;
+}
+
+/* 見出しの行。社名・口頭での呼び方・扱い・章へのボタン。 */
+function mkHead(m) {
+  return `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div class="muted" style="font-size:11.5px">書面に書く社名</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);line-height:1.5;margin-top:2px">${lsEsc(m.name)}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">口頭では「${lsEsc(m.call)}さん」で構いません　・　${lsEsc(m.tag)}</div>
+      </div>
+      <button onclick="trLesson('${lsEsc(m.code)}')" class="fo-btn" style="padding:11px 17px;min-height:44px;font-size:13px;flex:none">章をひらく</button>
+    </div>`;
+}
+
+/* 言ってよいこと／気をつけること。緑と赤で分ける（図の配色と揃える）。 */
+function mkLists(m) {
+  const ul = (rows, color, label, lead) => `<section style="margin-top:14px">
+    <div style="font-size:13px;font-weight:700;color:${color}">${label}</div>
+    <div class="muted" style="font-size:11.5px;margin-top:2px;line-height:1.6">${lead}</div>
+    <div style="margin-top:8px">${(rows || []).map(t => `<div style="display:flex;gap:9px;margin-top:7px">
+      <span style="flex:none;width:3px;border-radius:2px;background:${color};opacity:.85"></span>
+      <span style="font-size:13px;line-height:1.95;color:var(--text)">${lsEm(t)}</span>
+    </div>`).join('')}</div>
+  </section>`;
+  return ul(m.says, '#0f7a45', '言ってよいこと', '公式の記載があるもの。そのまま言えます。') +
+    ul(m.care, '#e11d48', '気をつけること', '断定すると事実と違うもの。聞かれたら「確認します」で持ち帰ります。');
+}
+
+async function makerOpen(key) {
+  const rows = await mkRows(); if (!rows) return;
+  const m = rows.find(x => x.key === key); if (!m || !m.open) return;
+  if (typeof nav === 'function') await nav('training');
+  await new Promise(r => setTimeout(r, 60));
+  const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trHero(false);
+  wrap.innerHTML = `<div class="fo-card" style="padding:20px">
+    <button onclick="nav('training')" aria-label="研修の画面に戻る"
+      style="padding:11px 15px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">← 研修へ</button>
+    <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:12px 0 0;line-height:1.45">${lsEsc(m.call)}</h2>
+    <div style="font-size:13.5px;margin-top:5px;line-height:1.85;color:var(--text)">${lsEm(m.gist)}</div>
+    <div style="margin-top:14px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">${mkHead(m)}</div>
+    ${mkLists(m)}
+    <div class="muted" style="font-size:11.5px;margin-top:16px;line-height:1.8">ここに書いてあることは、すべて「${lsEsc(m.title)}」（${lsEsc(m.code)}）から取っています。数字の出どころは章の出典をご覧ください。</div>
+  </div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* 横に並べて見る。どのメーカーを出すか迷ったときの入口。
+   読めない段のメーカーは、ひとことまでで止める。 */
+async function makerAll() {
+  const rows = await mkRows(); if (!rows) return;
+  if (typeof nav === 'function') await nav('training');
+  await new Promise(r => setTimeout(r, 60));
+  const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trHero(false);
+  const card = m => `<div style="margin-top:9px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface)">
+    <div style="display:flex;gap:9px;align-items:baseline;flex-wrap:wrap">
+      <span style="font-size:14.5px;font-weight:700;color:var(--text)">${lsEsc(m.call)}</span>
+      <span class="muted" style="font-size:11px">${lsEsc(m.tag)}</span>
+      ${m.read ? `<span style="font-size:10.5px;font-weight:700;color:var(--primary)">読了</span>` : ''}
+    </div>
+    <div style="font-size:13px;margin-top:5px;line-height:1.85;color:var(--text)">${lsEm(m.gist)}</div>
+    <div class="muted" style="font-size:11.5px;margin-top:5px">${lsEsc(m.name)}</div>
+    ${m.open ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button onclick="makerOpen('${m.key}')" style="padding:10px 15px;min-height:42px;font-size:12.5px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-weight:600;cursor:pointer">言ってよいこと／気をつけること（${(m.says || []).length}／${(m.care || []).length}）</button>
+      <button onclick="trLesson('${lsEsc(m.code)}')" style="padding:10px 15px;min-height:42px;font-size:12.5px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);cursor:pointer">章をひらく</button>
+    </div>` : `<div class="muted" style="font-size:11.5px;margin-top:8px">STEP${m.step}を通すと開きます。</div>`}
+  </div>`;
+  wrap.innerHTML = `<div class="fo-card" style="padding:20px">
+    <button onclick="nav('training')" aria-label="研修の画面に戻る"
+      style="padding:11px 15px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">← 研修へ</button>
+    <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:12px 0 0;line-height:1.45">メーカーごとの特徴</h2>
+    <div class="muted" style="font-size:13px;margin-top:4px;line-height:1.7">扱うメーカーを横に並べたものです。1社の型に合わせなくてよいこと自体が、お客様にとっての価値です。どれが向くかは屋根と使い方で変わります。</div>
+    <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+      <div style="font-size:12.5px;font-weight:700;color:#e11d48">このページの使い方</div>
+      <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.85">比べるときは 容量（kWh）・出力（kW／kVA）・全負荷か特定負荷か・200V対応の有無・保証の年数と条件 の5つを揃えます。揃えずに並べても比較になりません。価格の資料の数字は、ここにもお客様の前にも出しません。</div>
+    </div>
+    <div class="fo-stagger" style="margin-top:12px">${rows.map(card).join('')}</div>
+  </div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.makerOpen = makerOpen; window.makerAll = makerAll; window.loadMakers = loadMakers;
+
+/* ============================================================
    勉強コーナー
 
    章を順に読む以外の入口を足す。
@@ -5855,7 +6011,13 @@ function lsBody(text) {
      いちばん読ませたい一文が開かないと見えない状態になっていた。
      全37章で28箇所あった。短くして情報を削るより、この種の節だけ
      全文を出すほうがいい。読む負担が増えるのは、増やすべきところだけ。 */
-  const MUST_READ = /禁止|違反|してはならない|言わないこと|言ってはいけない|行政処分|無効|断定しない|出さないこと|使わないこと|確認してから|根拠が/;
+  /* 語を足した。前は「言わないこと」「出さないこと」のように、禁止の言い回しを
+     1つずつ並べていたので、「話さないこと」「広げない」「決めつけない」のような
+     同じ意味の書き方がすり抜けて、注意書きが「くわしく読む」の中に残っていた。
+     この教材の文体では禁止は「〜ないこと。」で閉じるので、その形ごと拾う。
+     110字超の節146のうち、折りたたまれるのは106→89に減るだけで、
+     注意書きが隠れる節は13→0になる。 */
+  const MUST_READ = /禁止|違反|してはならない|言ってはいけない|行政処分|無効|根拠が|確認してから|ないこと。|ないこと\*|言わない|断定|広げない|決めつけ|事実と違う|取り違え/;
   if (t.length <= LIMIT || MUST_READ.test(t)) return `<div style="font-size:13.5px;line-height:2;color:var(--text);margin-top:7px">${lsEm(t)}</div>`;
   // 句点で切って、最初のひとまとまりだけ先に見せる
   let cut = t.slice(0, LIMIT);
