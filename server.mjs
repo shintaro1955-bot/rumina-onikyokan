@@ -887,6 +887,11 @@ const server = createServer(async (req, res) => {
         const q = String(url.searchParams.get('q') || '').slice(0, 120);
         return json(res, 200, { ok: true, q, rows: training.searchAll(meX.username, q, 12) });
       }
+      /* 商材別カリキュラム */
+      if (path === '/api/training/curricula' && req.method === 'GET') {
+        const meC = currentUser(req); if (!meC) return json(res, 401, { error: 'ログインが必要です' });
+        return json(res, 200, { ok: true, rows: training.curricula(meC.username) });
+      }
       /* 勉強コーナー：用語集 */
       if (path === '/api/training/glossary' && req.method === 'GET') {
         const meG = currentUser(req); if (!meG) return json(res, 401, { error: 'ログインが必要です' });

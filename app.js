@@ -2332,7 +2332,7 @@ function blockedNote(n, g, av, d) {
   }
   // 本人の段階
   if (g && g.reviewLeft) return wrap('先に復習を終えてください', `残り${g.reviewLeft}問。2回連続で正解すると卒業します。`,
-    `<button onclick="trReview()" style="margin-top:6px;padding:5px 11px;font-size:11.5px;border:1px solid var(--primary);border-radius:9px;background:#fff;color:var(--primary);font-weight:600;cursor:pointer">復習する</button>`);
+    `<button onclick="trReview()" style="margin-top:6px;padding:11px 15px;min-height:44px;font-size:12.5px;border:1px solid var(--primary);border-radius:9px;background:var(--surface);color:var(--primary);font-weight:600;cursor:pointer">復習する</button>`);
   if (g && g.retryAt) {
     const m = Math.max(1, Math.ceil((Date.parse(g.retryAt) - Date.now()) / 60000));
     return wrap('再受験までお待ちください', `あと約${m}分。その間に教材を読み直してください。`,
@@ -2429,6 +2429,7 @@ async function boot() {
   }
   applyStage();
   nav(currentView);
+  loadCurri();                 // 左の商材別カリキュラム（読めるかどうかを含めて作る）
   updateSync();
   updateBell();
   if (!window.__bellTimer) window.__bellTimer = setInterval(updateBell, 60000);
@@ -2960,6 +2961,7 @@ async function loadTraining() {
     window.__stageInfo = S ? { key: d.stage, ...S } : null;
     window.__allowedViews = S ? S.views : null;
     applyStage();
+    loadCurri();               // 段が進むと読める章が増えるので、左も作り直す
   }
   const c = d.cert, st = TR_STATUS[c.status] || TR_STATUS.locked;
   const u = window.__user || {};
@@ -2989,7 +2991,14 @@ async function loadTraining() {
         </div>` : ''}
       </div>
       <div class="tr-step-act" style="flex:none">
-      ${done ? '<span class="muted" style="font-size:11px">合格</span>'
+      ${done ? `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <span style="font-size:11px;font-weight:700;color:var(--primary)">合格</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button onclick="trStudy(${n})" style="padding:9px 12px;min-height:44px;font-size:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">教材</button>
+              <button onclick="${n === 4 ? 'oralStart()' : `trStart(${n})`}" style="padding:9px 12px;min-height:44px;font-size:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--primary);font-weight:600;cursor:pointer">受け直す</button>
+            </div>
+            ${b.reviews ? `<span class="muted" style="font-size:10.5px">復習 ${b.reviews}回${b.reviewLast != null ? `　前回 ${b.reviewLast}/${b.total}` : ''}</span>` : ''}
+          </div>`
         : n === 4 ? (oralPending ? '<span class="muted" style="font-size:11px">面談で判断</span>'
             : now && g.ok ? `<button class="fo-btn" style="padding:9px 16px;font-size:13px" onclick="oralStart()">${b.attempts ? 'もう一度受ける' : '口頭試問を受ける'}</button>`
             : now ? blockedNote(n, g, av, d)
@@ -3039,7 +3048,7 @@ async function loadTraining() {
       ${d.reviewLeft ? `<div style="margin-top:14px;padding:12px;border:1px solid #f59e0b;border-radius:12px;background:rgba(245,158,11,.06)">
         <div style="font-size:12.5px;font-weight:700;color:#b45309">復習キュー ${d.reviewLeft}問</div>
         <div class="muted" style="font-size:12px;margin-top:2px">2回連続で正解すると卒業します。全部卒業するまでSTEP2は受け直せません。</div>
-        <div style="margin-top:9px"><button class="fo-btn" style="padding:7px 14px;font-size:12.5px" onclick="trReview()">復習する</button></div>
+        <div style="margin-top:9px"><button class="fo-btn" style="padding:11px 16px;min-height:44px;font-size:13px" onclick="trReview()">復習する</button></div>
       </div>` : ''}
     </div>`;
   loadMyAsks();   // trWrap を書き換えた後でないと消える
@@ -3050,7 +3059,16 @@ async function trStart(step) {
   // 押した瞬間に本番が始まり、1問60秒・中断の扱いは始まってから初めて出ていた。
   // 受験回数を消費する操作なので、先に条件を見せて確認を取る。
   const M = ((window.__trOverview || {}).steps || {})[step] || {};
-  const okGo = confirm([
+  const done = step < ((window.__trOverview || {}).unlocked || 1);
+  /* 合格済みの段を受け直すときは、脅さない。
+     ここで「中断は記録されます」と出すと、復習しようとした人が引き返してしまう。 */
+  const okGo = confirm(done ? [
+    `STEP${step} ${M.title || ''} を復習として受け直します。`, '',
+    '・いまの合格は変わりません。点を落としても取り消されません',
+    '・1問60秒。回数の制限はありません',
+    step === 3 ? '・合格すると、特商法の認定の有効期限がそこから数え直しになります' : '',
+    '', 'いま始めますか。',
+  ].filter(Boolean).join('\n') : [
     `STEP${step} ${M.title || ''} を受けます。`, '',
     `・${M.passRule || ''}`,
     '・1問60秒。時間切れはその問題が不正解になります',
@@ -3124,15 +3142,23 @@ async function trFinish() {
   const esc = t => String(t == null ? '' : t).replace(/</g, '&lt;');
   const miss = (r.detail || []).filter(d => !d.correct);
   const cats = Object.entries(r.byCategory || {}).map(([k, v]) => `<span class="muted" style="font-size:11.5px">${esc(k)} ${v.rate}%</span>`).join(' ・ ');
+  /* 復習として受け直したときは「不合格」と出さない。
+     合格は取り消されないので、ここで赤く落とすのは事実と違うし、復習をやめさせてしまう。 */
+  const rv = !!r.isReview;
+  const good = r.passed, bad = !r.passed && !rv;
+  const label = rv ? (r.passed ? '復習　全問クリア' : '復習の結果') : (r.passed ? '合格' : '不合格');
+  const edge = good ? 'var(--primary)' : bad ? '#e11d48' : 'var(--border)';
+  const tint = good ? 'rgba(22,199,132,.06)' : bad ? 'rgba(225,29,72,.05)' : 'var(--surface-2)';
   if (wrap) wrap.innerHTML = `<div class="fo-card" style="padding:20px">
-    <div class="fo-result${r.passed ? '' : ' fail'}" style="padding:14px 16px;border-radius:14px;border:1px solid ${r.passed ? 'var(--primary)' : '#e11d48'};background:${r.passed ? 'rgba(22,199,132,.06)' : 'rgba(225,29,72,.05)'}">
+    <div class="fo-result${bad ? ' fail' : ''}" style="padding:14px 16px;border-radius:14px;border:1px solid ${edge};background:${tint}">
       <div style="display:flex;align-items:center;gap:10px">
-        ${r.passed ? `<svg class="fo-check" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        ${good ? `<svg class="fo-check" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="11" stroke="var(--primary)" stroke-width="1.6" opacity=".35"/>
           <path d="M7 12.4l3.4 3.4L17 9.2" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
-        <div style="font-size:22px;font-weight:700;color:${r.passed ? 'var(--primary)' : '#e11d48'}">${r.passed ? '合格' : '不合格'}</div>
+        <div style="font-size:22px;font-weight:700;color:${good ? 'var(--primary)' : bad ? '#e11d48' : 'var(--text)'}">${label}</div>
       </div>
       <div style="font-size:14px;color:var(--text);margin-top:4px"><span id="trScore" class="num">0</span> / ${r.total}（${r.rate}%）</div>
+      ${rv ? `<div style="font-size:12.5px;color:var(--muted);margin-top:4px">これは復習です。いまの合格は変わりません。</div>` : ''}
       ${r.safetyMiss ? `<div style="font-size:12.5px;color:#e11d48;margin-top:4px">安全・法令の問題を${r.safetyMiss}問間違えています。ここは1問も落とせません。</div>` : ''}
     </div>
     ${cats ? `<div style="margin-top:12px">${cats}</div>` : ''}
@@ -4425,7 +4451,7 @@ const FIGURES = {
       ${row(164, '＋', '「このままお話を続けてよろしいですか」', '特定商取引法 第3条の2　努力義務', false)}
       <line x1="0" y1="200" x2="560" y2="200" stroke="currentColor" opacity=".15"/>
       <text x="0" y="220" font-size="11.5" fill="#e11d48" font-weight="700">ここを外すと、点検商法と同じ枠で見られる。</text>
-      <text x="0" y="238" font-size="11.5" fill="currentColor" opacity=".75">会社が行政処分を受ける入口は、ほぼこの名乗りのところ。</text>
+      <text x="0" y="238" font-size="11.5" fill="currentColor" opacity=".75">名乗りを外すと、そのあとのやり取り全部が「勝手に始めた勧誘」になる。</text>
     </svg>`;
   },
 
@@ -4434,7 +4460,7 @@ const FIGURES = {
     const items = [
       ['屋根材', 'スレート・瓦・金属・陸屋根', '工法と防水処理が変わる', '#0f7a45'],
       ['雨漏りのリスク', '穴を開ける工法か', '工事保証の範囲を説明する', '#e11d48'],
-      ['地域の条件', '塩害・積雪', '外れると保証の対象外', '#f59e0b'],
+      ['地域の条件', '塩害・積雪', '条件を外すと保証の対象外になることがある', '#f59e0b'],
       ['分電盤', '主幹容量と空き回路', '交換なら費用と工期に響く', '#0369a1'],
       ['パワコンの置き場所', '動作音', '先に合意しておく', '#64748b'],
     ];
@@ -4473,7 +4499,7 @@ const FIGURES = {
     <line x1="0" y1="166" x2="560" y2="166" stroke="currentColor" opacity=".15"/>
     <text x="0" y="186" font-size="11.5" fill="currentColor" opacity=".75">言ってはいけない：「必ず◯年で元が取れます」「電気代が必ずゼロになります」</text>
     <text x="0" y="206" font-size="11.5" fill="currentColor" opacity=".75">「実質0円」は条件が要る。ローンなら支払総額・金利・期間まで伝える。</text>
-    <text x="0" y="230" font-size="11.5" fill="currentColor" opacity=".75">月々の額だけを示すのは不十分（景品表示法・特商法）。</text>
+    <text x="0" y="230" font-size="11.5" fill="currentColor" opacity=".75">月々の額だけを示すのは不十分（景品表示法・特商法・割賦販売法）。</text>
   </svg>`,
 
   // 発電量の見積り。出発点から、何で増減するか
@@ -4510,7 +4536,7 @@ const FIGURES = {
     return `<svg viewBox="0 0 560 250" width="100%" role="img" aria-label="総額ではなくkW単価で比べる">
       <text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">同じ150万円でも、載る量が違えば単価は違う</text>
       ${card(0, 'A社', '150万円', '5kW', '30万円 / kW', false)}
-      ${card(290, 'B社', '150万円', '6kW', '25万円 / kW', true)}
+      ${card(290, 'B社', '150万円', '6kW', '25万円 / kW', false)}
       <line x1="0" y1="156" x2="560" y2="156" stroke="currentColor" opacity=".15"/>
       <text x="0" y="178" font-size="12" fill="#e11d48" font-weight="700">同じkW単価でも、含まれているものが違えば比べられない</text>
       ${['足場', '屋根の補修', '分電盤の交換', '申請費用', '保証の年数と範囲']
@@ -4543,7 +4569,7 @@ const FIGURES = {
 
   // 電気代の明細が何でできているか
   bill: () => `<svg viewBox="0 0 560 230" width="100%" role="img" aria-label="電気代の明細の内訳">
-    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">1か月の請求額</text>
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">1か月の請求額（帯の幅は項目を並べたもので、金額の割合ではありません）</text>
     ${[['基本料金', 0, 90, '#94a3b8', '使わなくてもかかる'],
        ['電力量料金', 92, 300, '#0f7a45', '使った量に応じる。段階で単価が変わる'],
        ['燃料費調整額', 394, 80, '#f59e0b', '燃料価格に連動。毎月動く'],
@@ -4620,7 +4646,7 @@ const FIGURES = {
       <text x="${px(0)}" y="${py(48) - 10}" font-size="11" fill="#0f7a45" font-weight="700" text-anchor="middle">48</text>
       <text x="${px(1)}" y="${py(42) - 10}" font-size="11" fill="#0f7a45" font-weight="700" text-anchor="middle">42</text>
       <text x="${px(7)}" y="${py(16) - 10}" font-size="11" fill="#0f7a45" font-weight="700" text-anchor="middle">16</text>
-      <text x="0" y="206" font-size="11" fill="#b45309" font-weight="700">およそ3分の1。ただし設備の価格も同じだけ下がっています。</text>
+      <text x="0" y="206" font-size="11" fill="#b45309" font-weight="700">およそ3分の1。買取単価は設備価格の低下に合わせて見直されてきたものです。</text>
       <text x="0" y="224" font-size="11" fill="currentColor" opacity=".7">年度ごとに改定されます。当年度の確定値は必ず公表資料で確認してください。</text>
     </svg>`;
   },
@@ -4667,6 +4693,22 @@ const FIGURES = {
      文字は13px以上。390px幅では .ls-fig の最低幅520pxで原寸に近い大きさで出る。 */
 
   // 4コマの共通部品。人は丸顔＋線の体。太線・ベタ塗りで、小さくても形が分かるようにする。
+  /* 4コマ全体を組む。viewBoxの高さも中身から計算する。
+     以前は高さを手で書いていたため、translate(0,20) の20px分だけ足りず、
+     4コマ目の注記（＝その4コマの結論の一行）が枠の外に出て切れていた。
+     高さを人が書かない作りにして、同じ事故が起きないようにする。 */
+  __komaSvg: (label, head, panels) => {
+    const H = 20 + FIGURES.__komaH(panels) + 6;
+    return `<svg viewBox="0 0 348 ${H}" width="100%" role="img" aria-label="${label}">
+      ${head ? `<text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">${head}</text>` : ''}
+      <g transform="translate(0,20)">${FIGURES.__koma(panels)}</g>
+    </svg>`;
+  },
+  __komaH: (panels) => {
+    const ph = p => 44 + p.say.length * 17 + (p.note ? 22 : 0);
+    return panels.reduce((n, p) => n + ph(p), 0) + 10 * (panels.length - 1);
+  },
+
   __koma: (panels) => {
     const PW = 348, GAP = 10;
     // コマの高さは中身で決める。固定にすると、短いコマに空きができて間延びする。
@@ -4750,7 +4792,7 @@ const FIGURES = {
     <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">海の近くは、提案より先に確認する</text>
     ${[['1', '設置できる地域か', 'メーカーごとに可否が違う', 32],
        ['2', '保証の条件はどうか', '条件を満たさないと保証対象外', 82],
-       ['3', '対応するラインナップはあるか', '重塩害地域は容量が限られる', 132]]
+       ['3', '対応するラインナップはあるか', '対応容量はそのつど確認する', 132]]
       .map(([n, t, s2, y]) => `<rect x="0" y="${y}" width="22" height="22" rx="5" fill="#0f7a45"/>
         <text x="11" y="${+y + 16}" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">${n}</text>
         <text x="34" y="${+y + 11}" font-size="13.5" fill="currentColor" font-weight="700">${t}</text>
@@ -4764,16 +4806,16 @@ const FIGURES = {
     ${[0,1,2,3,4,5].map(i=>`<rect x="${i*88}" y="34" width="76" height="46" rx="6" fill="${i===3?'#64748b':'#0f7a45'}" opacity="${i===3?'.9':'1'}"/>
       ${i===3?`<path d="M${i*88+8} 42 l60 30 M${i*88+8} 60 l40 18" stroke="#1e293b" stroke-width="3" opacity=".7"/>`:''}`).join('')}
     ${[0,1,2,3,4].map(i=>`<line x1="${i*88+76}" y1="57" x2="${i*88+88}" y2="57" stroke="currentColor" stroke-width="2.5" stroke-opacity=".5"/>`).join('')}
-    <text x="276" y="106" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">1枚に影がかかると、このまとまり全体の発電が落ちる</text>
+    <text x="276" y="106" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">1枚に影がかかると、このまとまり全体の発電が落ちることがある</text>
     <line x1="0" y1="124" x2="560" y2="124" stroke="currentColor" stroke-opacity=".15"/>
     <text x="0" y="146" font-size="13.5" fill="currentColor" font-weight="700">だから影の確認が要る</text>
     <text x="0" y="168" font-size="13" fill="currentColor" opacity=".8">電柱・アンテナ・隣家・木。季節で影の向きが変わることまで見る。</text>
-    <text x="0" y="190" font-size="13" fill="currentColor" opacity=".8">「1枚くらい大丈夫」ではない。直列なので全体に響く。</text>
+    <text x="0" y="190" font-size="13" fill="currentColor" opacity=".8">「1枚くらい大丈夫」ではない。直列なので全体に響く（バイパスダイオードやオプティマイザで和らぐ場合はある）。</text>
   </svg>`,
 
   // 単機能型とハイブリッド型
   hybrid: () => `<svg viewBox="0 0 560 186" width="100%" role="img" aria-label="単機能型とハイブリッド型のちがい">
-    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">どちらにするかは、既設パワコンの年数で決まる</text>
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">まずは既設パワコンの年数。最後は既設の型番と設置条件を見て決める</text>
     <rect x="0" y="28" width="266" height="110" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
     <text x="16" y="52" font-size="14" font-weight="700" fill="currentColor">単機能型</text>
     <text x="16" y="76" font-size="13" fill="currentColor" opacity=".85">太陽光のパワコン ＋ 蓄電池のパワコン</text>
@@ -4846,37 +4888,28 @@ const FIGURES = {
   /* ---- 4コマ。言ってはいけない言い方は、理屈より場面で覚えるほうが残る ---- */
 
   // 停電時にできること（L2-17）
-  komaTeiden: () => `<svg viewBox="0 0 348 425" width="100%" role="img" aria-label="停電しても今までどおり使えるか、という質問への4コマ">
-    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">停電の話は、盛ると必ず苦情になる</text>
-    <g transform="translate(0,20)">${FIGURES.__koma([
+  komaTeiden: () => FIGURES.__komaSvg('停電しても今までどおり使えるか、という質問への4コマ', '停電の話は、盛ると必ず苦情になる', [
       { who: 'cust', say: ['停電しても、今までどおり','使えるんだよね？'] },
       { who: 'rep', say: ['はい、全部そのまま','使えます'], note: 'これを言った時点で苦情が決まる', bad: true },
       { who: 'rep', say: ['全部そのままとは','いきません'], note: 'まず、できないことから言う' },
       { who: 'rep', say: ['特定負荷なら決めた回路だけ。','全負荷でも、ためてある分まで','です'], note: '容量と回路で決まる、まで言う' },
-    ])}</g>
-  </svg>`,
+    ]),
 
   // 電気代が上がった、の切り分け（L2-19）
-  komaAgatta: () => `<svg viewBox="0 0 348 408" width="100%" role="img" aria-label="電気代が上がったと言われたときの4コマ">
-    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">原因を決めつけずに、明細の4つで切り分ける</text>
-    <g transform="translate(0,20)">${FIGURES.__koma([
+  komaAgatta: () => FIGURES.__komaSvg('電気代が上がったと言われたときの4コマ', '原因を決めつけずに、明細の4つで切り分ける', [
       { who: 'cust', say: ['最近、電気代が','また上がってさ'] },
       { who: 'rep', say: ['電力会社を変えれば','安くなりますよ'], note: '賦課金も託送も、変えても乗る', bad: true },
       { who: 'rep', say: ['明細を30秒だけ','見せていただけますか'], note: 'どこが動いたかを一緒に見る' },
       { who: 'rep', say: ['上がったのは燃料費調整です。','ここは使い方では動きません'], note: '動いた項目を名指しで言う' },
-    ])}</g>
-  </svg>`,
+    ]),
 
   // 補助金の聞かれ方（L2-20）
-  komaHojokin: () => `<svg viewBox="0 0 348 391" width="100%" role="img" aria-label="補助金についての4コマ">
-    <text x="0" y="12" font-size="12" fill="currentColor" opacity=".6">事実でない限定は不実告知。ここは一度でも言えば戻せない</text>
-    <g transform="translate(0,20)">${FIGURES.__koma([
+  komaHojokin: () => FIGURES.__komaSvg('補助金についての4コマ', '事実でない限定は不実告知。ここは一度でも言えば戻せない', [
       { who: 'cust', say: ['補助金、もらえるんだよね？'] },
       { who: 'rep', say: ['今だけなんです。','急がないと終わります'], note: '事実でなければ不実告知', bad: true },
       { who: 'rep', say: ['必ずもらえるとは','申し上げられません'], note: '断定しない' },
       { who: 'rep', say: ['年度と自治体で条件が変わります。','対象か確認してお答えします'], note: '確認してから答える、で閉じる' },
-    ])}</g>
-  </svg>`,
+    ]),
 
   /* ---- メーカー別（L2-21 ニチコン／L2-22 オムロン）の図 ----
      数値はすべて公式サイトの記載。公式の中で食い違っているものは、図でも断定しない。 */
@@ -4899,7 +4932,7 @@ const FIGURES = {
     <text x="0" y="14" font-size="12" fill="#e11d48" font-weight="700">公式の中で記載が分かれている。どちらかを選んで言い切らない</text>
     ${[['V2Hの保証年数', '10年（V2Hの製品ページ）', '15年（トライブリッドの各ページ）', 28],
        ['累計販売台数', '25.6万台（2026年6月末）', '24.6万台（2026年3月末）', 82],
-       ['V2Hのシェア', '90%（2022年度の調査）', '約80%・No.1（2025年の調査）', 136]]
+       ['V2Hのシェア', '90%（2022年度の調査）', '約80%（2025年の調査）', 136]]
       .map(([t, a, b, y]) => `<text x="0" y="${+y + 12}" font-size="13" fill="currentColor" font-weight="700">${t}</text>
         <rect x="0" y="${+y + 20}" width="266" height="28" rx="7" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
         <text x="12" y="${+y + 39}" font-size="12.5" fill="currentColor">${a}</text>
@@ -4914,7 +4947,7 @@ const FIGURES = {
     <rect x="186" y="26" width="188" height="36" rx="9" fill="#0f7a45"/>
     <text x="280" y="50" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">1つのプラットフォーム</text>
     ${[0,1,2].map(i=>`<path d="M280 62 L${94 + i*186} 84" stroke="currentColor" stroke-width="1.5" stroke-opacity=".35" fill="none"/>`).join('')}
-    ${[['全負荷対応型','停電時は家全体へ給電'],['ハイブリッド','停電時は決めた回路へ'],['単機能','既設の太陽光に後付け']]
+    ${[['全負荷対応型ハイブリッド','停電時は家全体へ給電'],['ハイブリッド','停電時は決めた回路へ'],['単機能','既設の太陽光に後付け']]
       .map(([t,s2],i)=>`<rect x="${i*186}" y="84" width="174" height="62" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".2"/>
         <text x="${i*186+87}" y="110" font-size="13" fill="currentColor" font-weight="700" text-anchor="middle">${t}</text>
         <text x="${i*186+87}" y="131" font-size="12" fill="currentColor" opacity=".75" text-anchor="middle">${s2}</text>`).join('')}
@@ -4944,10 +4977,10 @@ const FIGURES = {
       ['オムロン', '蓄電池', '告知1件あり／出力は構成で変わる'],
       ['京セラ', '太陽光・蓄電池', '告知2件あり／保証は申込書が条件'],
       ['パナソニック', '太陽光・蓄電池', '10年半で点検停止の表示'],
-      ['HUAWEI', 'パワコン・蓄電池', 'パネルは作っていない／保証は要確認'],
+      ['HUAWEI', 'パワコン・蓄電池', '公式に住宅用パネルの掲載なし／保証は要確認'],
       ['ハンファ', '太陽光・蓄電池', 'シリーズで保証が違う／他社製も扱う'],
       ['ダイヤゼブラ', '蓄電池（EIBS）', '旧田淵電機／停電時200Vに制約あり'],
-      ['ネクストエナジー', '太陽光', '公式サイトを確認できず・章なし'],
+      ['ネクストエナジー', '太陽光・蓄電池', '章は未作成（教材側の都合）'],
     ];
     const H = 26;
     return `<svg viewBox="0 0 560 ${54 + rows.length * H}" width="100%" role="img" aria-label="取扱メーカーと、それぞれで押さえること">
@@ -4982,14 +5015,14 @@ const FIGURES = {
 
   // 9件の内訳
   shobunCount: () => {
-    const d = [['解除・クーリングオフに関するもの', 8], ['不実告知（法6条）', 7], ['契約書面の不備・不交付（法5条）', 5],
+    const d = [['解除・クーリングオフに関するもの', 8], ['不実告知（法6条）', 7], ['書面の不備・不交付（法4条・5条）', 5],
                ['勧誘目的の不明示（法3条）', 3], ['債務の履行拒否・遅延（法7条）', 3]];
     return `<svg viewBox="0 0 560 196" width="100%" role="img" aria-label="集めた9件の処分に含まれていた違反の類型">
       <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">今回集めた9件に含まれていた違反（重複あり）。全体の傾向ではない</text>
       ${d.map(([t, n], i) => `<text x="0" y="${44 + i * 30}" font-size="13" fill="currentColor" font-weight="${i === 0 ? '700' : '400'}">${t}</text>
         <rect x="300" y="${31 + i * 30}" width="${+n * 26}" height="18" rx="4" fill="${i === 0 ? '#e11d48' : '#0f7a45'}" opacity="${i === 0 ? '1' : '.75'}"/>
         <text x="${308 + +n * 26}" y="${45 + i * 30}" font-size="12.5" fill="currentColor" font-weight="700">${n}件</text>`).join('')}
-      <text x="0" y="190" font-size="13" fill="#e11d48" font-weight="700">玄関先の話し方より、契約のあとの手続きで処分されている会社のほうが多い。</text>
+      <text x="0" y="190" font-size="13" fill="#e11d48" font-weight="700">この9件では、処分の理由は契約のあとの手続きに集中していた。</text>
     </svg>`;
   },
 
@@ -5029,7 +5062,7 @@ const FIGURES = {
         <text x="212" y="22" font-size="12.5" fill="#e11d48">${stop}</text>
         <text x="382" y="22" font-size="12.5" fill="#0f7a45">${go}</text>
       </g>`).join('')}
-      <text x="0" y="${64 + rows.length * H}" font-size="12.5" fill="currentColor" opacity=".8">理由はいずれも価格競争。製品に欠陥があったから、ではない。</text>
+      <text x="0" y="${64 + rows.length * H}" font-size="12.5" fill="currentColor" opacity=".8">公式に理由が書かれている3社は、いずれも価格競争を挙げている。製品の欠陥ではない。</text>
     </svg>`;
   },
 
@@ -5039,7 +5072,7 @@ const FIGURES = {
     const max = 95, x0 = 44, y0 = 168, w = 460, h = 120;
     const px = i => x0 + i * (w / (d.length - 1));
     const py = v => y0 - (v / max) * h;
-    return `<svg viewBox="0 0 560 232" width="100%" role="img" aria-label="太陽光関連事業者の倒産件数の推移">
+    return `<svg viewBox="0 0 560 292" width="100%" role="img" aria-label="太陽光関連事業者の倒産件数の推移">
       <text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">出典：東京商工リサーチ TSRデータインサイト（年度）</text>
       <line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="currentColor" stroke-opacity=".25"/>
       <polyline points="${d.map((p, i) => px(i) + ',' + py(p[1])).join(' ')}" fill="none" stroke="#e11d48" stroke-width="2.5"/>
@@ -5047,7 +5080,10 @@ const FIGURES = {
         <text x="${px(i)}" y="${py(p[1]) - 11}" font-size="12" fill="currentColor" font-weight="700" text-anchor="middle">${p[1]}</text>
         <text x="${px(i)}" y="${y0 + 17}" font-size="11.5" fill="currentColor" opacity=".7" text-anchor="middle">${p[0]}</text>`).join('')}
       <text x="0" y="${y0 + 42}" font-size="13" fill="currentColor" font-weight="700">2019年度は過去10年で最多の86件。2020年度は54件に減ったが、負債総額は461億3,500万円で過去最大。</text>
-      <text x="0" y="${y0 + 62}" font-size="12.5" fill="#e11d48" font-weight="700">原因の約7割は販売不振（2020年度は54件中37件）。</text>
+      <text x="0" y="${y0 + 62}" font-size="12.5" fill="#e11d48" font-weight="700">原因の約7割は販売不振（2020年度は54件中37件）。出典は2021年4月公表のため、最新年度ではない。</text>
+      <rect x="0" y="${y0 + 74}" width="560" height="46" rx="8" fill="var(--surface-2)" stroke="#e11d48" stroke-width="1.5"/>
+      <text x="12" y="${y0 + 93}" font-size="12.5" fill="#e11d48" font-weight="700">やってはいけない使い方</text>
+      <text x="12" y="${y0 + 111}" font-size="12.5" fill="currentColor">この数字は契約を急がせる材料にしない。聞かれたときに事実で答えるためのもの。</text>
     </svg>`;
   },
 
@@ -5055,9 +5091,9 @@ const FIGURES = {
   sharp16: () => `<svg viewBox="0 0 560 176" width="100%" role="img" aria-label="設置からの年数で受けられるサービスが変わる">
     <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">シャープエネルギーソリューション 2024年10月の告知より</text>
     <rect x="0" y="30" width="330" height="34" rx="8" fill="#0f7a45"/>
-    <text x="165" y="52" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">設置から16年まで</text>
+    <text x="165" y="52" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">保証期間内のあいだ</text>
     <rect x="336" y="30" width="224" height="34" rx="8" fill="var(--surface-2)" stroke="#e11d48" stroke-width="1.5"/>
-    <text x="448" y="52" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">16年を超えると</text>
+    <text x="448" y="52" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">原則16年を超えると</text>
     <text x="0" y="86" font-size="12.5" fill="currentColor" opacity=".85">これまでどおりの窓口</text>
     <text x="336" y="86" font-size="12.5" fill="currentColor" opacity=".85">原則アフターサービス終了</text>
     <text x="336" y="104" font-size="12.5" fill="currentColor" opacity=".85">まず販売店、次にSSM店へ</text>
@@ -5068,6 +5104,79 @@ const FIGURES = {
 
 
 };
+
+/* ============================================================
+   商材別カリキュラム
+
+   研修はSTEP順に並ぶが、現場は商材で動く。
+   「今日は太陽光で行く」「蓄電池を聞かれた」というときに、
+   左のコーナーからその商材の章だけを開けるようにする。
+   段の縛り（読める段まで）はそのまま効く。開いていない章は押せない。
+   ============================================================ */
+let CURRI = null;
+
+async function loadCurri() {
+  const box = document.getElementById('lbCurriList');
+  if (!box) return;
+  try { const d = await API.curricula(); CURRI = d.rows || []; }
+  catch (e) { box.innerHTML = `<div class="muted" style="padding:8px 10px;font-size:11.5px">読み込めませんでした</div>`; return; }
+  if (!CURRI.length) { document.getElementById('lbCurri')?.style.setProperty('display', 'none'); return; }
+  box.innerHTML = CURRI.map(c => {
+    const done = c.openCount > 0 && c.readCount >= c.openCount;
+    return `<button class="lb-item${done ? ' cu-done' : ''}" onclick="curriOpen('${c.key}')" title="${lsEsc(c.lead)}">
+      ${CURRI_ICON[c.key] || CURRI_ICON.__}
+      <span>${lsEsc(c.name)}<span class="cu-n">${c.openCount ? `${c.readCount}/${c.openCount}章　約${c.minutes}分` : 'まだ開きません'}</span></span>
+    </button>`;
+  }).join('');
+}
+
+const CURRI_ICON = {
+  solar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="3" y="8" width="18" height="11" rx="1"/><path d="M3 12h18M9 8v11M15 8v11M12 2v3M5.5 4.5l1.5 2M18.5 4.5 17 6.5"/></svg>`,
+  battery: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2"/><path d="M11 9.5 9 12.5h2.6L10.6 15"/></svg>`,
+  power: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+  seido: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>`,
+  maker: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M3 21V9l5 3V9l5 3V9l5 3v9z"/><path d="M7 21v-4M12 21v-4M17 21v-4"/></svg>`,
+  risk: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17h.01"/></svg>`,
+  law: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 3v18M4 7h16M7 7l-3 6h6zM17 7l-3 6h6z"/></svg>`,
+  __: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="12" r="9"/></svg>`,
+};
+
+async function curriOpen(key) {
+  if (!CURRI) { try { CURRI = (await API.curricula()).rows || []; } catch (e) { alert(e.message); return; } }
+  const c = CURRI.find(x => x.key === key); if (!c) return;
+  if (typeof nav === 'function') await nav('training');
+  await new Promise(r => setTimeout(r, 60));
+  const wrap = document.getElementById('trWrap'); if (!wrap) return;
+  trHero(false);
+  const left = c.items.filter(x => !x.open);
+  wrap.innerHTML = `<div class="fo-card" style="padding:20px">
+    <button onclick="nav('training')" aria-label="研修の画面に戻る"
+      style="padding:11px 15px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer">← 研修へ</button>
+    <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:12px 0 0;line-height:1.45">${lsEsc(c.name)}</h2>
+    <div class="muted" style="font-size:13px;margin-top:4px;line-height:1.7">${lsEsc(c.lead)}</div>
+    <div class="muted" style="font-size:11.5px;margin-top:6px">読める章 ${c.openCount}／${c.total}　・　読み終えた ${c.readCount}章　・　合計 約${c.minutes}分</div>
+
+    <div class="fo-stagger" style="margin-top:16px">
+      ${c.items.filter(x => x.open).map((x, i) => `<button onclick="trLesson('${lsEsc(x.code)}')"
+        style="display:block;width:100%;text-align:left;margin-top:8px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer">
+        <div style="display:flex;gap:9px;align-items:baseline">
+          <span class="muted" style="font-size:11.5px;font-weight:700;flex:none">${i + 1}</span>
+          <span style="font-size:14px;font-weight:700;color:var(--text);line-height:1.5;flex:1;min-width:0">${lsEsc(x.title)}</span>
+          ${x.read ? `<span style="font-size:10.5px;font-weight:700;color:var(--primary);flex:none">読了</span>` : ''}
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:3px;padding-left:21px">STEP${x.step}　${lsEsc(x.code)}　約${x.minutes}分　・　${x.sections}項目${x.quiz ? `　・　確認問題 ${x.quiz}問` : ''}</div>
+      </button>`).join('')}
+    </div>
+
+    ${left.length ? `<div style="margin-top:18px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+      <div style="font-size:12.5px;font-weight:700;color:var(--text)">まだ開かない章（${left.length}）</div>
+      <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.8">${left.map(x => `STEP${x.step} ${lsEsc(x.title)}`).join('<br>')}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px">前の段に合格すると開きます。</div>
+    </div>` : ''}
+  </div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.curriOpen = curriOpen; window.loadCurri = loadCurri;
 
 /* ============================================================
    勉強コーナー
@@ -5179,6 +5288,21 @@ function lessonList(d) {
 const LS = { code: null, data: null, quiz: null, idx: 0, answers: [], sensei: null, busy: false };
 
 function lsEsc(t) { return String(t == null ? '' : t).replace(/</g, '&lt;'); }
+
+/* 図が列幅に収まっているかを見て、はみ出しているものにだけ案内を出す。
+   収まっている図に「横に送れます」と出すと、嘘の案内になる。 */
+function figMarkOverflow(root) {
+  (root || document).querySelectorAll('.fig-wrap').forEach(w => {
+    const box = w.querySelector('.ls-fig'); if (!box) return;
+    const over = box.scrollWidth > box.clientWidth + 2;
+    w.classList.toggle('fig-over', over);
+    if (!over) return;
+    const upd = () => w.classList.toggle('fig-end', box.scrollLeft + box.clientWidth >= box.scrollWidth - 4);
+    if (!box.__figBound) { box.__figBound = true; box.addEventListener('scroll', upd, { passive: true }); }
+    upd();
+  });
+}
+window.addEventListener('resize', () => figMarkOverflow());
 function lsEm(t) { return lsEsc(t).replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--text)">$1</b>'); }
 
 async function trLesson(code) {
@@ -5239,7 +5363,10 @@ function lsRender() {
   const secs = (d.sections || []).map((s, i) => `
     <section style="margin-top:22px">
       <h3 style="font-size:15px;font-weight:700;color:var(--text);line-height:1.5;margin:0">${i + 1}　${lsEsc(s.h)}</h3>
-      ${s.figure && FIGURES[s.figure] ? `<div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig${/^koma/.test(s.figure) ? ' koma' : ''}" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>` : ''}
+      ${s.figure && FIGURES[s.figure] ? `<div class="fig-wrap">
+        <div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig${/^koma/.test(s.figure) ? ' koma' : ''}" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>
+        <div class="fig-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>横に送ると続きがあります</div>
+      </div>` : ''}
       ${lsBody(s.body)}
       ${s.talk ? `<div style="margin-top:12px;padding:12px 14px;border-left:3px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0">
         <div style="font-size:11px;font-weight:700;color:var(--primary)">具体例　現場での言い方</div>
@@ -5278,6 +5405,7 @@ function lsRender() {
     </div>
   </div>`;
   lsSenseiBox();
+  figMarkOverflow(wrap);     // はみ出している図にだけ、横に送れることを出す
 }
 
 
