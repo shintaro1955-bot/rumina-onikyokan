@@ -410,6 +410,9 @@ function persistReport(id, result, userName) {
     .catch(e => console.warn('[oral] 自己確認で例外:', e.message));
 })();
 
+/* 管理側の役割。教材を段で止めない範囲。lib/training.mjs の studyReach と同じ線。 */
+const MANAGE_ROLES = ['owner', 'manager', 'trainer', 'admin'];
+
 // 起動時：ownerが居なければ管理者アカウントを1つseed（＝モデル営業マン。既定は owner）
 (function seedOwner() {
   const db = getDb();
@@ -447,6 +450,39 @@ function persistReport(id, result, userName) {
   db.users['test'] = { username: 'test', name: 'テスト', role, repId: null, salt, hash, isModel: false };
   save();
   console.log(`✓ テストアカウント作成：test / test（役割 ${role}・本番運用前に無効化推奨 DISABLE_TEST_USER=on）`);
+})();
+
+/* 画面確認用のアカウント。CHECK_USER と CHECK_PASSWORD の両方を入れたときだけ作る。
+
+   test/test は誰でも当てられる合言葉なので rep（研修の1段目だけ）に絞ってある。
+   そのため本番の画面で全37章の図を見て確かめることができなかった。
+   確認用はこれとは別に、推測できないパスワードで1つ作る。
+
+   役割は trainer。owner にしない。
+   このアプリは実在の営業マンの氏名・訪問数・アポ数・成約率・録音の文字起こしを持つ。
+   画面を見て確かめるのに管理者権限は要らない。trainer なら教材と勉強コーナーは
+   全部開くが、名簿や個人の数値の画面は開かない。
+
+   isCheck を立てて、研修の名簿（roster）からは外す。受験していない人が
+   「10日止まっている人」として管理画面に並ぶと、数え方が狂う。 */
+(function seedCheckUser() {
+  const uname = String(process.env.CHECK_USER || '').trim();
+  const pw = String(process.env.CHECK_PASSWORD || '');
+  if (!uname || !pw) return;
+  if (pw.length < 12) { console.warn('⚠ CHECK_PASSWORD が短すぎます（12文字以上）。確認用アカウントは作りません。'); return; }
+  const db = getDb();
+  const role = MANAGE_ROLES.includes(process.env.CHECK_ROLE || '') ? process.env.CHECK_ROLE : 'trainer';
+  const { salt, hash } = hashPassword(pw);
+  const cur = db.users[uname];
+  if (cur) {
+    // 既にある。パスワードと役割だけ合わせる（作り直さない）
+    cur.salt = salt; cur.hash = hash; cur.role = role; cur.isCheck = true; save();
+    console.log(`✓ 確認用アカウントを更新：${uname}（役割 ${role}）`);
+    return;
+  }
+  db.users[uname] = { username: uname, name: '画面確認用', role, repId: null, salt, hash, isModel: false, isCheck: true };
+  save();
+  console.log(`✓ 確認用アカウント作成：${uname}（役割 ${role}・パスワードは CHECK_PASSWORD）`);
 })();
 
 /* 歩行集計が「ファイルはあるが中身が空」なのかを、healthから一目で分かるようにする。
@@ -807,8 +843,12 @@ const server = createServer(async (req, res) => {
         const l = lessons.one(String(url.searchParams.get('code') || ''));
         if (!l) return json(res, 404, { error: '教材が見つかりません' });
         let un = 1; try { un = training.unlockedStep(meL.username); } catch (e) {}
-        // ownerは段で止めない。誤り報告の調査と、教材そのものの確認に要る。
-        if (meL.role !== 'owner' && l.step > un) return json(res, 403, { error: `STEP${un}を通すと開きます` });
+        /* 管理側は段で止めない。誤り報告の調査と、教材そのものの確認に要る。
+           以前は owner だけだったが、研修担当が新人の質問に答えるには
+           自分がその段を合格していないと章を開けなかった。勉強コーナーの
+           検索（studyReach）は既に管理側を通しているのに、章だけ開かないのは
+           食い違い。ここも同じ線に揃える。 */
+        if (!MANAGE_ROLES.includes(meL.role) && l.step > un) return json(res, 403, { error: `STEP${un}を通すと開きます` });
         // 参照資料は台帳から解決して返す（名前と更新日を画面に出すため）
         return json(res, 200, { ok: true, ...l, sources: sensei.sourcesOf(l.code) });
       }
