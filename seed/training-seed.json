@@ -7509,5 +7509,161 @@
     "difficulty": 2,
     "source_note": "パナソニック「太陽電池の生産撤退について」2021-02-01",
     "verified_by": null
+  },
+  {
+    "code": "HA-001",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "ハンファ（Qセルズ）の日本法人の名前と、扱っているものは？",
+    "choices": [
+      "ハンファジャパン株式会社。太陽光パネル、蓄電池、V2Hなどを扱う",
+      "Qセルズ株式会社。パネルのみ",
+      "ハンファ電機。蓄電池のみ",
+      "日本法人は無い"
+    ],
+    "answer_index": 0,
+    "explanation": "サイト名は「ハンファジャパン｜太陽光発電総合サイト」。パネルのほか、自社の蓄電システムと、他社製の蓄電システムも扱っている。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-002",
+    "test_type": "basic100",
+    "category": "A_basic",
+    "tags": [],
+    "question": "ハンファの住宅用太陽光パネルのシリーズ名は？",
+    "choices": [
+      "Re.RISE（リライズ）。NBC、G3、Sの各シリーズがある",
+      "SunVista",
+      "MODULUS",
+      "エコノルーツ"
+    ],
+    "answer_index": 0,
+    "explanation": "ほかに Qcells の Q.TRON M-G2.4＋ がある。製品保証はシリーズで違い、Re.RISE-NBCが30年、Re.RISE-G3とQ.TRONが25年、Re.RISE-Sが12年と記載がある。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-003",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "ハンファのENERICH蓄電池の容量について、公式の記載は？",
+    "choices": [
+      "公称4.9／9.9／14.8／19.8kWh、初期実効4.5／9.0／13.5／17.4kWh",
+      "公称と実効は同じ",
+      "4.9kWhのみ",
+      "容量の記載がない"
+    ],
+    "answer_index": 0,
+    "explanation": "さらに自立運転時の実効容量として4.3／8.7／12.8／16.9kWhも併記されている。3つの数字があるので、どれの話かを言わずに数字だけ出さない。",
+    "talk_example": "「公称19.8kWhの機種ですと、初期実効が17.4kWh、停電時に使えるのが16.9kWhと書かれています」",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-004",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "ハンファの15年保証について、公式に書かれている条件は？",
+    "choices": [
+      "太陽光発電システムとのセット購入が前提。単品購入は当社パネル設置済み案件に限ると記載がある",
+      "無条件で15年",
+      "どの工事店でもよい",
+      "申請は不要"
+    ],
+    "answer_index": 0,
+    "explanation": "施工研修を修了した施工ID保有者による設置工事が必須で、設置後に保証申請が必要。蓄電池ユニットの容量保証値は60%。有償の「ハンファ20年保証制度」で5年追加できる。",
+    "talk_example": "「15年保証はパネルとセットが前提です。単品の場合は条件があるので、先に確認します」",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-005",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [
+      "safety_law"
+    ],
+    "question": "ハンファのENERICH蓄電池の保証開始日について、正しい扱いは？",
+    "choices": [
+      "製品ページと保証ページで90日後と180日後に記載が分かれているため、断定せず確認してから答える",
+      "納品から90日後と言い切る",
+      "納品から180日後と言い切る",
+      "開始日の定めはない"
+    ],
+    "answer_index": 0,
+    "explanation": "製品ページは「連携日（設置日）またはハンファジャパンからの納品日より90日後のいずれか早い日」、保証ページは「連系日または当社から販売店様への納品日から180日後のいずれか早い日」と記載されている。どちらかを言い切ると事実と異なる説明になるおそれがある。",
+    "talk_example": "「保証の開始日は確認してお答えします。公開資料で記載が分かれているので、正確なところをお調べします」",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-006",
+    "test_type": "basic100",
+    "category": "B_battery",
+    "tags": [],
+    "question": "ハンファのパワーコンディショナの自立出力について、公式の記載は？",
+    "choices": [
+      "定格5.9kVA（片相2.95kVA）、出力電圧AC101/202V。蓄電池のみの場合は容量で2.4〜5.9kVAと変わる",
+      "どの構成でも5.9kVA",
+      "100Vのみ",
+      "自立出力はない"
+    ],
+    "answer_index": 0,
+    "explanation": "蓄電池のみの場合はHWJ-BT1-H5B05が2.4kVA、H5B10が5.2kVA、H5B15とH5B20が5.9kVA。9.9kWのパワーコンディショナは2026年冬頃販売と記載がある。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-007",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "ハンファのENERICH蓄電池の設置条件として、公式に書かれているのは？",
+    "choices": [
+      "IP66で、使用標高3,000m以下。設置場所に500mmの簡易基礎を置ければ設置可能と記載がある",
+      "屋内専用である",
+      "標高の制限はない",
+      "基礎は不要"
+    ],
+    "answer_index": 0,
+    "explanation": "蓄電池の使用温度範囲は充電時0〜53度（加熱OFF）／マイナス30〜53度（加熱ON）。塩害と積雪についての記載は、読んだページでは確認できていない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
+  },
+  {
+    "code": "HA-008",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "ハンファが扱っている蓄電システムについて、正しいのは？",
+    "choices": [
+      "自社のENERICHのほか、住友電気工業製やSolaX Power製、HUAWEI製も扱っている",
+      "自社製のみ",
+      "蓄電池は扱っていない",
+      "パナソニック製のみ"
+    ],
+    "answer_index": 0,
+    "explanation": "蓄電・HEMSの一覧に、POWER DEPO Rx（住友電気工業製）、J1ESS-H6B（SolaX Power製）、HUAWEIが並ぶ。「ハンファの蓄電池」と一括りにせず、どのメーカーのものかを言う。",
+    "talk_example": "「ハンファ経由で入れられる蓄電池は複数あります。どのメーカーのものかで保証も仕様も変わります」",
+    "difficulty": 2,
+    "source_note": "ハンファジャパン公式サイト（2026-12-23参照）",
+    "verified_by": null
   }
 ]
