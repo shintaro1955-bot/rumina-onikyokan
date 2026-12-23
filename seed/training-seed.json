@@ -9368,5 +9368,803 @@
     "difficulty": 2,
     "source_note": "景品表示法（将来予測の断定表示を避ける）／社内教材 L2-32",
     "verified_by": null
+  },
+  {
+    "code": "RK-001",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "シャープが太陽電池の研究開発を開始したのは？",
+    "choices": [
+      "1959年",
+      "1912年",
+      "1975年",
+      "1980年"
+    ],
+    "answer_index": 0,
+    "explanation": "公式年表に1959年「太陽電池の研究開発を開始」。会社そのものの創業は1912年で、別の年。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "シャープ株式会社「シャープの歩み」年表",
+    "verified_by": null
+  },
+  {
+    "code": "RK-002",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "シャープが太陽電池の量産ラインを設置したのは？",
+    "choices": [
+      "1964年",
+      "1959年",
+      "1976年",
+      "2000年"
+    ],
+    "answer_index": 0,
+    "explanation": "公式年表の1964年に「太陽電池量産ラインを設置」。研究開始の1959年から5年後。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "シャープ株式会社「シャープの歩み」年表",
+    "verified_by": null
+  },
+  {
+    "code": "RK-003",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "シャープの太陽電池が実用電離層観測衛星「うめ」に搭載されたのは？",
+    "choices": [
+      "1976年",
+      "1964年",
+      "1982年",
+      "2010年"
+    ],
+    "answer_index": 0,
+    "explanation": "公式年表の1976年。宇宙で使われた実績として言える数少ない事実。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "シャープ株式会社「シャープの歩み」年表",
+    "verified_by": null
+  },
+  {
+    "code": "RK-004",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "シャープの公式年表にある「太陽電池生産量世界一」は、いつの話か？",
+    "choices": [
+      "2000年から2006年まで7年連続",
+      "現在も続いている",
+      "1990年代",
+      "2010年代"
+    ],
+    "answer_index": 0,
+    "explanation": "年表は「2000年 太陽電池生産量世界1位となる。2006年まで7年連続世界一」。年を外して現在の話のように言わないこと。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "シャープ株式会社「シャープの歩み」年表",
+    "verified_by": null
+  },
+  {
+    "code": "RK-005",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラが太陽電池の研究・開発をスタートしたのは？",
+    "choices": [
+      "1975年",
+      "1959年",
+      "1982年",
+      "1998年"
+    ],
+    "answer_index": 0,
+    "explanation": "50周年特設サイトに「1975年に太陽電池の研究・開発をスタートした」。1959年は会社の創業年。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-006",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラの太陽光発電事業が50周年を迎えたのは？",
+    "choices": [
+      "2025年",
+      "2019年",
+      "2022年",
+      "2009年"
+    ],
+    "answer_index": 0,
+    "explanation": "2025年吉日付の挨拶に「50周年を迎えることができました」。1975年スタートから50年。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-007",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラが創業したときの社名は？",
+    "choices": [
+      "京都セラミック株式会社",
+      "京セラ株式会社",
+      "京都電機株式会社",
+      "京都ソーラー株式会社"
+    ],
+    "answer_index": 0,
+    "explanation": "1959年に京都市中京区でファインセラミックスの専門メーカーとして創業。資本金300万円・従業員28名。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-008",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラがクレイ型リチウムイオン蓄電池を「世界初」として開発したと公式に書いている年と、その注記は？",
+    "choices": [
+      "2019年・「2022年京セラ調べ」の注記つき",
+      "2019年・第三者機関の認定",
+      "2022年・注記なし",
+      "2015年・経済産業省の認定"
+    ],
+    "answer_index": 0,
+    "explanation": "公式ページの「世界初※1」の注記は「2022年京セラ調べ」。自社調べなので、注記ごと言う。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-009",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "京セラのクレイ型リチウムイオン蓄電池の量産化開始は？",
+    "choices": [
+      "2022年",
+      "2019年",
+      "2025年",
+      "2016年"
+    ],
+    "answer_index": 0,
+    "explanation": "開発が2019年、量産化開始が2022年。開発年と量産年を混ぜない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-010",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "長州産業が会社として設立されたのは何年で、もとは何の会社か？",
+    "choices": [
+      "1980年・住宅関連機器の製造販売",
+      "1980年・太陽光発電システムの販売",
+      "1998年・住宅関連機器の製造販売",
+      "1960年・金属加工"
+    ],
+    "answer_index": 0,
+    "explanation": "沿革に1980年「住宅関連機器の製造販売を目的として会社設立」。翌1981年から太陽熱温水器や給湯器を生産。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "株式会社長州産業「沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-011",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "長州産業が太陽光発電システムの販売を開始したのは？",
+    "choices": [
+      "1998年",
+      "1980年",
+      "2009年",
+      "2015年"
+    ],
+    "answer_index": 0,
+    "explanation": "沿革に1998年「太陽光発電システムの販売開始」。設立の1980年でも、モジュール生産開始の2009年でもない。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "株式会社長州産業「沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-012",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "長州産業が太陽電池モジュールの生産を開始したのは？",
+    "choices": [
+      "2009年（多結晶タイプ）",
+      "1998年（単結晶タイプ）",
+      "2011年（多結晶タイプ）",
+      "2015年（ヘテロ接合）"
+    ],
+    "answer_index": 0,
+    "explanation": "2009年に多結晶で生産開始、2010年に単結晶の販売開始、2011年に太陽光発電工場が竣工。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "株式会社長州産業「沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-013",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "長州産業が自社開発モジュール（ヘテロ接合構造セル）の販売を開始したのは？",
+    "choices": [
+      "2015年",
+      "2009年",
+      "2011年",
+      "2023年"
+    ],
+    "answer_index": 0,
+    "explanation": "沿革の2015年。2023年は製造ラインの増設。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "株式会社長州産業「沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-014",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "「CIC」が何の略かをお客様に聞かれたら？",
+    "choices": [
+      "公式に記載がないので、確認してから答える",
+      "頭文字を推測して説明する",
+      "Choshu Industry Companyと答える",
+      "中国の工場名だと答える"
+    ],
+    "answer_index": 0,
+    "explanation": "読める公式ページに略の説明はない。確認できていないことは、確認できていないと言う。",
+    "talk_example": "「そこは正確にお答えしたいので、確認してからご連絡します」",
+    "difficulty": 2,
+    "source_note": "株式会社長州産業「沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-015",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "ニチコンが設立されたのは何年で、もとは何を作ってきた会社か？",
+    "choices": [
+      "1950年・アルミニウム電解コンデンサなどのコンデンサ",
+      "1950年・家庭用蓄電池",
+      "1987年・コンデンサ",
+      "1933年・制御機器"
+    ],
+    "answer_index": 0,
+    "explanation": "1950年8月に株式会社関西二井製作所として設立、1956年からアルミニウム電解コンデンサを製造。電気を貯める部品の会社。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "ニチコン株式会社「会社沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-016",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "ニチコンが家庭用蓄電システムと世界初のV2Hを市場導入したのは？",
+    "choices": [
+      "どちらも2012年（蓄電7月・V2H 8月）",
+      "蓄電2012年・V2H 2017年",
+      "蓄電2016年・V2H 2012年",
+      "どちらも2017年"
+    ],
+    "answer_index": 0,
+    "explanation": "2012年7月に家庭用蓄電システム、2012年8月に世界初のV2H「EVパワー・ステーション」。同じ年。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ニチコン株式会社「会社沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-017",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "「ニチコン株式会社」という商号になったのは？",
+    "choices": [
+      "1987年",
+      "1950年",
+      "1961年",
+      "2012年"
+    ],
+    "answer_index": 0,
+    "explanation": "1950年は関西二井製作所、1961年に日本コンデンサ工業、1987年3月にニチコン株式会社。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "ニチコン株式会社「会社沿革」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-018",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "オムロンの歴史の出発点として公式に書かれているのは？",
+    "choices": [
+      "1933年、立石一真が高精度のレントゲン撮影用タイマを開発",
+      "1933年、家庭用蓄電池の開発",
+      "1950年、コンデンサの製造",
+      "1959年、ファインセラミックスの製造"
+    ],
+    "answer_index": 0,
+    "explanation": "公式ページの冒頭にこの通り書かれている。もともとは制御機器の会社。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "オムロン株式会社「オムロングループの歩み」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-019",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "蓄電池のマルチ蓄電プラットフォームを出しているのはどの会社か？",
+    "choices": [
+      "オムロン ソーシアルソリューションズ株式会社",
+      "オムロン株式会社",
+      "オムロンヘルスケア株式会社",
+      "立石電機株式会社"
+    ],
+    "answer_index": 0,
+    "explanation": "FA機器のオムロン株式会社とは別の会社。1933年という年を、蓄電池を出している会社の年数として使わない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "オムロン株式会社「オムロングループの歩み」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-020",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "カナディアン・ソーラーの創業年と創業国は？",
+    "choices": [
+      "2001年・カナダ",
+      "2001年・中国",
+      "1987年・カナダ",
+      "2006年・アメリカ"
+    ],
+    "answer_index": 0,
+    "explanation": "公式の会社概要に2001年カナダ創業、2006年からNASDAQ上場。本社はオンタリオ州キッチナー。",
+    "talk_example": "",
+    "difficulty": 1,
+    "source_note": "Canadian Solar Inc.「About Us」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-021",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "「カナディアン・ソーラーだからカナダ製です」と言ってよいか？",
+    "choices": [
+      "だめ。公式には製造拠点がアジア・南北アメリカの17拠点とあるだけで、生産地は型番ごとに確認する",
+      "よい。社名の通りカナダで生産している",
+      "よい。本社がカナダなら生産もカナダ",
+      "だめ。すべて中国製と言い切る"
+    ],
+    "answer_index": 0,
+    "explanation": "社名の国籍と生産地は別。公式に国名の内訳はない。Enerdataは生産拠点の大部分が中国にあると書いている。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "Canadian Solar Inc.「About Us」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-022",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "HUAWEIの創業年と、創業当初の事業は？",
+    "choices": [
+      "1987年・香港企業製のPBX（構内交換機）の輸入販売",
+      "1987年・太陽光パワーコンディショナの製造",
+      "2005年・通信機器の製造",
+      "1999年・携帯電話の製造"
+    ],
+    "answer_index": 0,
+    "explanation": "公式の沿革に「資本金21,000人民元で創業。香港企業が製造するPBXを輸入し、中国国内の地方市場で展開」。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "ファーウェイ「企業情報」",
+    "verified_by": null
+  },
+  {
+    "code": "RK-023",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "ネクストエナジーの設立年をお客様に聞かれたら？",
+    "choices": [
+      "公式の中でも2013年7月と2003年12月に分かれているので、創業何年という言い方をしない",
+      "2003年と答える",
+      "2013年と答える",
+      "比較サイトに載っている年を答える"
+    ],
+    "answer_index": 0,
+    "explanation": "公式資料の中で食い違っているので、どちらかを自分の言葉で断定しない。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "ネクストエナジー関連の公式資料（L2-30 参照）",
+    "verified_by": null
+  },
+  {
+    "code": "RK-024",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "「長くやっている会社だから大丈夫です」という説明は？",
+    "choices": [
+      "保証の根拠にならない。保証の年数・対象・条件と窓口で答える",
+      "実績の説明として問題ない",
+      "創業年を添えれば問題ない",
+      "社歴が50年以上なら言ってよい"
+    ],
+    "answer_index": 0,
+    "explanation": "年数は安心の根拠ではない。京セラも公式に「様々な企業が参入し、撤退していく中で」と書いている。",
+    "talk_example": "「社歴は1975年からですが、ご心配なのは保証だと思いますので、年数と条件と窓口をご確認ください」",
+    "difficulty": 2,
+    "source_note": "京セラ株式会社 公式サイト（50周年特設サイト／会社の歴史）",
+    "verified_by": null
+  },
+  {
+    "code": "SH-001",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度（2025年4月〜2026年3月）の日本国内の太陽電池モジュール国内出荷量はおよそ？",
+    "choices": [
+      "約6,186MW（約6.2GW）",
+      "約1,629MW",
+      "約1,186MW",
+      "約620MW"
+    ],
+    "answer_index": 0,
+    "explanation": "JPEAの統計で6,186,052kW。うち住宅1,629MW、非住宅4,557MW。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-002",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度の国内出荷のうち、住宅用はおよそ何割か？",
+    "choices": [
+      "約26%",
+      "約50%",
+      "約60%",
+      "約75%"
+    ],
+    "answer_index": 0,
+    "explanation": "住宅1,629,012kW ÷ 国内出荷6,186,052kW。国内に出ているパネルの4分の3は家の屋根ではない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-003",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度の国内出荷に占める日本企業の割合は？",
+    "choices": [
+      "約29%",
+      "約62%",
+      "約50%",
+      "約13%"
+    ],
+    "answer_index": 0,
+    "explanation": "日本企業の国内出荷1,816,598kW ÷ 全体6,186,052kW＝29.4%。残り7割は外国企業。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-004",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度の「住宅用」の国内出荷に占める日本企業の割合は？",
+    "choices": [
+      "約62%",
+      "約29%",
+      "約18%",
+      "約13%"
+    ],
+    "answer_index": 0,
+    "explanation": "住宅用1,001,261kW ÷ 1,629,012kW＝61.5%。住宅の屋根では日本企業のほうが多い。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-005",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度の「発電事業用」（売電目的の500kW以上）に占める日本企業の割合は？",
+    "choices": [
+      "約13%",
+      "約29%",
+      "約62%",
+      "約50%"
+    ],
+    "answer_index": 0,
+    "explanation": "324,376kW ÷ 2,523,582kW＝12.9%。住宅の6割と比べて、用途で倍以上違う。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-006",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2025年度に日本国内で生産されたモジュールは、総出荷のおよそ何%か？",
+    "choices": [
+      "約4%",
+      "約29%",
+      "約50%",
+      "約96%"
+    ],
+    "answer_index": 0,
+    "explanation": "国内生産260,563kW ÷ 総出荷6,214,558kW。海外生産が5,925,489kWで約96%。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-007",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "2026年度第2四半期（2026年7〜9月）の国内出荷は、前年同期比で？",
+    "choices": [
+      "70%（前年割れ）",
+      "122%",
+      "95%",
+      "360%"
+    ],
+    "answer_index": 0,
+    "explanation": "国内出荷1,146MWで前年同期比70%。総出荷は72%。「市場が伸びています」とは言わない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-008",
+    "test_type": "basic100",
+    "category": "G_history",
+    "tags": [],
+    "question": "世界のモジュール出荷について「世界1位の◯◯」と言ってよいか？",
+    "choices": [
+      "だめ。集計元で合計も順位も違う",
+      "よい。出荷量は公表されている",
+      "よい。1位は毎年同じ",
+      "だめ。順位は非公開だから"
+    ],
+    "answer_index": 0,
+    "explanation": "InfoLinkは536GWで1位同率、Enerdataは643GWでLONGi 1位・Jinko 2位。合計も順位も食い違う。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "InfoLink Consulting（TaiyangNews 2026年3月2日）／Enerdata「Global Solar PV Market Trends 2026」2026年7月22日",
+    "verified_by": null
+  },
+  {
+    "code": "SH-009",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "JPEAの出荷統計で「発電事業」の定義は？",
+    "choices": [
+      "売電を目的とした500kW以上の出力の発電装置",
+      "屋根に載せたすべての設備",
+      "500kW未満の地上設置",
+      "電力会社が所有する設備"
+    ],
+    "answer_index": 0,
+    "explanation": "統計の注記にこの通り書かれている。「産業用」と言ったときにずれる原因はここ。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-010",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "JPEAの出荷統計で「一般事業」に含まれるのは？",
+    "choices": [
+      "オフィス・工場・学校・病院・役所・公共施設等（500kW未満の地上設置を含む）",
+      "売電目的の500kW以上の発電装置のみ",
+      "住宅の屋根のみ",
+      "電卓・時計・街灯など"
+    ],
+    "answer_index": 0,
+    "explanation": "注記の通り。500kW未満の地上設置もここに入る。電卓や街灯は「その他」。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-011",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "JPEAの出荷統計の対象範囲は？",
+    "choices": [
+      "依頼した会社のうち回答を得た会社の合計（2026年度2Qは28社に依頼し24社から回答）",
+      "日本で出荷されたすべてのモジュール",
+      "経済産業省が全数を調べた結果",
+      "上場企業だけの合計"
+    ],
+    "answer_index": 0,
+    "explanation": "資料に「28社に調査協力の依頼をし、24社から回答を得た」と明記。市場の全部ではない。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-012",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "JPEAの出荷統計を出しているのは？",
+    "choices": [
+      "太陽光発電協会と光産業技術振興協会の共同調査",
+      "経済産業省",
+      "資源エネルギー庁",
+      "電力広域的運営推進機関"
+    ],
+    "answer_index": 0,
+    "explanation": "一般社団法人 太陽光発電協会と一般財団法人 光産業技術振興協会の連名。官公庁の統計ではない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-013",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "2026年度第2四半期で、国内出荷の落ち込みが最も大きかった用途は？",
+    "choices": [
+      "発電事業用（前年同期比55%）",
+      "住宅用（同95%）",
+      "一般事業用（同69%）",
+      "その他"
+    ],
+    "answer_index": 0,
+    "explanation": "住宅用は95%とわずかな減少、発電事業用が55%と大きく落ちた。落ち込みの中心は住宅ではない。",
+    "talk_example": "",
+    "difficulty": 3,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-014",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "「国内シェアは外国メーカーが7割」という数字は、どの用途の話か？",
+    "choices": [
+      "全用途の合計。住宅用に限れば日本企業のほうが多い",
+      "住宅用だけの話",
+      "発電事業用だけの話",
+      "世界全体の話"
+    ],
+    "answer_index": 0,
+    "explanation": "全体では日本企業29.4%だが、住宅用では61.5%。用途を落として言うと誤解される。",
+    "talk_example": "「国内全体では海外メーカーが7割ですが、住宅の屋根に限ると日本メーカーが6割です」",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-015",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "資料に「国内シェアNo.1」と書くときに必要なのは？",
+    "choices": [
+      "年・対象・集計元を示すこと。示せないなら書かない",
+      "メーカーの許可",
+      "他社より多いという実感",
+      "とくに必要ない"
+    ],
+    "answer_index": 0,
+    "explanation": "根拠と範囲を示せないと景品表示法で問題になりえる。当社はシェアを根拠に特定メーカーを薦めない。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "InfoLink Consulting（TaiyangNews 2026年3月2日）／Enerdata「Global Solar PV Market Trends 2026」2026年7月22日",
+    "verified_by": null
+  },
+  {
+    "code": "SH-016",
+    "test_type": "basic100",
+    "category": "D_system",
+    "tags": [],
+    "question": "お客様に「中国製は不安です」と言われたときに答えるべきことは？",
+    "choices": [
+      "その型番の製品保証・出力保証の年数と条件、施工保証、修理の窓口",
+      "中国製は避けられるので国産にしましょう",
+      "どのメーカーも品質は同じです",
+      "中国製のほうが安いので得です"
+    ],
+    "answer_index": 0,
+    "explanation": "国内に出ているパネルの96%が海外生産。産地で不安を煽るのも「全部同じ」と流すのも、どちらもだめ。",
+    "talk_example": "「国内に出ているパネルの96%は海外でつくられたものです。産地より、この型番の保証と窓口をご確認いただくほうが確かです」",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2025年度第4四半期」2026年5月29日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-017",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "2026年度第2四半期に出荷されたモジュールのうち、1枚300W以上のものは？",
+    "choices": [
+      "約86%",
+      "約50%",
+      "約30%",
+      "約15%"
+    ],
+    "answer_index": 0,
+    "explanation": "300W以上が1,018,840kW ÷ 総出荷1,185,947kW＝85.9%。いま出ているパネルはほぼ300W以上。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
+  },
+  {
+    "code": "SH-018",
+    "test_type": "basic100",
+    "category": "C_equipment",
+    "tags": [],
+    "question": "古い家に載っている1枚180〜200Wのパネルと、いまのパネルを「同じ枚数だから同じ容量」と考えてよいか？",
+    "choices": [
+      "だめ。いまは300W以上が約86%で、1枚あたりの出力が違う",
+      "よい。枚数が同じなら容量も同じ",
+      "よい。パネルの大きさは規格で決まっている",
+      "だめ。いまのほうが1枚あたり小さい"
+    ],
+    "answer_index": 0,
+    "explanation": "増設や載せ替えでは、枚数ではなく1枚あたりの出力と合計kWで見る。",
+    "talk_example": "",
+    "difficulty": 2,
+    "source_note": "太陽光発電協会「日本における太陽電池出荷統計 2026年度第2四半期」2026年12月2日公表",
+    "verified_by": null
   }
 ]
