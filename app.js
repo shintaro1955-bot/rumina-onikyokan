@@ -4959,6 +4959,48 @@ const FIGURES = {
       </g>`).join('')}
     </svg>`;
   },
+
+  /* ---- 行政処分と撤退の章（L2-26／L2-27）の図 ---- */
+
+  // この章を何のために読むか
+  shobunWhy: () => `<svg viewBox="0 0 560 170" width="100%" role="img" aria-label="処分事例は自分がやらないために読む">
+    <rect x="0" y="22" width="266" height="86" rx="10" fill="var(--surface-2)" stroke="#0f7a45" stroke-width="1.5"/>
+    <text x="16" y="48" font-size="13.5" fill="#0f7a45" font-weight="700">この章の使い方</text>
+    <text x="16" y="72" font-size="13" fill="currentColor">自分が同じことをしないため</text>
+    <text x="16" y="94" font-size="13" fill="currentColor" opacity=".8">社内の学習用に読む</text>
+    <rect x="294" y="22" width="266" height="86" rx="10" fill="var(--surface-2)" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="310" y="48" font-size="13.5" fill="#e11d48" font-weight="700">やってはいけない使い方</text>
+    <text x="310" y="72" font-size="13" fill="currentColor">他社を名指しで「あそこは危ない」</text>
+    <text x="310" y="94" font-size="13" fill="currentColor" opacity=".8">不正競争防止法・信用毀損の問題</text>
+    <text x="0" y="136" font-size="13" fill="currentColor" opacity=".85">社名は公表されている事実。ただし処分はその時点のもので、その後は公表文に書かれていない。</text>
+    <text x="0" y="158" font-size="13" fill="currentColor" opacity=".85">お客様には、よそがどうかではなく、自社が何をするかで答える。</text>
+  </svg>`,
+
+  // 9件の内訳
+  shobunCount: () => {
+    const d = [['解除・クーリングオフに関するもの', 8], ['不実告知（法6条）', 7], ['契約書面の不備・不交付（法5条）', 5],
+               ['勧誘目的の不明示（法3条）', 3], ['債務の履行拒否・遅延（法7条）', 3]];
+    return `<svg viewBox="0 0 560 196" width="100%" role="img" aria-label="集めた9件の処分に含まれていた違反の類型">
+      <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">今回集めた9件に含まれていた違反（重複あり）。全体の傾向ではない</text>
+      ${d.map(([t, n], i) => `<text x="0" y="${44 + i * 30}" font-size="13" fill="currentColor" font-weight="${i === 0 ? '700' : '400'}">${t}</text>
+        <rect x="300" y="${31 + i * 30}" width="${+n * 26}" height="18" rx="4" fill="${i === 0 ? '#e11d48' : '#0f7a45'}" opacity="${i === 0 ? '1' : '.75'}"/>
+        <text x="${308 + +n * 26}" y="${45 + i * 30}" font-size="12.5" fill="currentColor" font-weight="700">${n}件</text>`).join('')}
+      <text x="0" y="190" font-size="13" fill="#e11d48" font-weight="700">玄関先の話し方より、契約のあとの手続きで処分されている会社のほうが多い。</text>
+    </svg>`;
+  },
+
+  // 生産撤退・事業撤退・販売終了は別のこと
+  tettai3: () => `<svg viewBox="0 0 560 186" width="100%" role="img" aria-label="生産撤退・事業撤退・販売終了の違い">
+    <text x="0" y="14" font-size="12" fill="#e11d48" font-weight="700">「撤退した」は3通りの意味で使われる。混ぜて答えると嘘になる</text>
+    ${[['生産撤退', '作るのをやめた', '売るのは続けていることがある', '#f59e0b', 26],
+       ['事業撤退', '事業そのものをやめた', '保証とアフターがどうなるかを確認', '#e11d48', 78],
+       ['販売終了', 'その製品を売るのをやめた', '後継機があることが多い', '#2878d0', 130]]
+      .map(([t, a, b, c, y]) => `<rect x="0" y="${y}" width="6" height="40" rx="3" fill="${c}"/>
+        <text x="18" y="${+y + 15}" font-size="13.5" fill="currentColor" font-weight="700">${t}</text>
+        <text x="130" y="${+y + 15}" font-size="13" fill="${c}" font-weight="700">${a}</text>
+        <text x="18" y="${+y + 34}" font-size="12.5" fill="currentColor" opacity=".75">${b}</text>`).join('')}
+    <text x="0" y="182" font-size="13" fill="currentColor" opacity=".85">パナソニックの公式発表は「生産から撤退、販売は継続」。ここを分けて言えること。</text>
+  </svg>`,
 };
 
 /* 教材の目次（読み物）→ 1章を開く。一問一答はその後ろに置く。 */
