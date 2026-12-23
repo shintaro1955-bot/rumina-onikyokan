@@ -4161,6 +4161,7 @@ async function trStudy(step) {
       <div><b style="color:var(--text)">合格</b>　${esc(d.passRule || '')}</div>
     </div>
     ${lessonList(d)}
+    ${studyTools()}
     <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border)">
       <div style="font-size:14px;font-weight:700;color:var(--text)">一問一答（全${d.total}項目）</div>
       <div class="muted" style="font-size:12px;margin-top:2px">ここに出ているものがそのまま出題されます。並びと選択肢は毎回変わります。<br>答えは閉じてあります。まず自分で言ってみてから開いてください。開かずに言えるようになったら、受けに行ってください。</div>
@@ -5050,7 +5051,100 @@ const FIGURES = {
     </svg>`;
   },
 
+  // シャープ：設置年で受けられるサービスが変わる
+  sharp16: () => `<svg viewBox="0 0 560 176" width="100%" role="img" aria-label="設置からの年数で受けられるサービスが変わる">
+    <text x="0" y="14" font-size="12" fill="currentColor" opacity=".6">シャープエネルギーソリューション 2024年10月の告知より</text>
+    <rect x="0" y="30" width="330" height="34" rx="8" fill="#0f7a45"/>
+    <text x="165" y="52" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">設置から16年まで</text>
+    <rect x="336" y="30" width="224" height="34" rx="8" fill="var(--surface-2)" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="448" y="52" font-size="13" fill="#e11d48" font-weight="700" text-anchor="middle">16年を超えると</text>
+    <text x="0" y="86" font-size="12.5" fill="currentColor" opacity=".85">これまでどおりの窓口</text>
+    <text x="336" y="86" font-size="12.5" fill="currentColor" opacity=".85">原則アフターサービス終了</text>
+    <text x="336" y="104" font-size="12.5" fill="currentColor" opacity=".85">まず販売店、次にSSM店へ</text>
+    <line x1="0" y1="120" x2="560" y2="120" stroke="currentColor" stroke-opacity=".15"/>
+    <text x="0" y="140" font-size="12.5" fill="currentColor" opacity=".85">理由は基幹部品が生産終了で入手できないこと。モジュール出力20年保証の機種は20年。</text>
+    <text x="0" y="162" font-size="13" fill="#e11d48" font-weight="700">年数を調べずに「もう直せません」と言わない。まず保証書で設置年を確認する。</text>
+  </svg>`,
+
+
 };
+
+/* ============================================================
+   勉強コーナー
+
+   章を順に読む以外の入口を足す。
+     ・探す … 読める章を横断して探す。どの章か分からないときに使う
+     ・用語集 … 玄関先で説明が要る言葉を、教材の説明つきで並べる
+   どちらも決定論で、AIが止まっていても使える。
+   ============================================================ */
+function studyTools() {
+  return `<section aria-labelledby="stHead" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2)">
+    <h3 id="stHead" style="font-size:14.5px;font-weight:700;color:var(--text);margin:0">勉強コーナー</h3>
+    <div class="muted" style="font-size:12px;margin-top:3px;line-height:1.7">章をまたいで探せます。どの章に書いてあるか分からないときに使ってください。</div>
+    <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+      <input id="stQ" placeholder="例：クーリングオフ 起算日" onkeydown="if(event.key==='Enter')stSearch()"
+        style="flex:1;min-width:180px;padding:11px 13px;min-height:46px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px">
+      <button class="fo-btn" onclick="stSearch()" style="padding:11px 20px;min-height:46px;font-size:14px">探す</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+      <button onclick="stGlossary()" style="padding:11px 16px;min-height:44px;font-size:13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;cursor:pointer">用語集をひらく</button>
+      ${['全負荷と特定負荷', '燃料費調整額', '卒FIT', '重塩害'].map(w =>
+        `<button onclick="stSearch('${w}')" style="padding:11px 15px;min-height:44px;font-size:12.5px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer">${w}</button>`).join('')}
+    </div>
+    <div id="stOut" aria-live="polite"></div>
+  </section>`;
+}
+
+async function stSearch(preset) {
+  const out = document.getElementById('stOut'); if (!out) return;
+  const el = document.getElementById('stQ');
+  if (preset && el) el.value = preset;
+  const q = (el || {}).value || '';
+  if (!String(q).trim()) { out.innerHTML = `<div class="muted" style="margin-top:11px;font-size:12.5px">探したい言葉を入れてください。</div>`; if (el) el.focus(); return; }
+  out.innerHTML = `<div class="muted" role="status" style="margin-top:11px;font-size:12.5px">探しています…</div>`;
+  let d; try { d = await API.studySearch(q); } catch (e) { out.innerHTML = `<div style="margin-top:11px;font-size:12.5px;color:#e11d48">${lsEsc(e.message)}</div>`; return; }
+  const rows = d.rows || [];
+  if (!rows.length) {
+    out.innerHTML = `<div style="margin-top:11px;padding:12px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12.5px;line-height:1.8;color:var(--text)">
+      「${lsEsc(q)}」は、いま読める章の中では見つかりませんでした。別の言い方で探すか、「人に質問する」から送ってください。</div>`;
+    return;
+  }
+  out.innerHTML = `<div style="margin-top:11px">
+    <div class="muted" style="font-size:12px">${rows.length}件</div>
+    ${rows.map(r => `<button onclick="trLesson('${lsEsc(r.code)}')" style="display:block;width:100%;text-align:left;margin-top:8px;padding:12px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface);cursor:pointer">
+      <div style="display:flex;gap:7px;align-items:baseline;flex-wrap:wrap">
+        <span style="font-size:10.5px;font-weight:700;color:var(--on-primary,#fff);background:var(--primary);border-radius:999px;padding:2px 8px">${lsEsc(r.kind)}</span>
+        <span class="muted" style="font-size:11.5px">STEP${r.step}　${lsEsc(r.chapter)}</span>
+      </div>
+      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-top:5px;line-height:1.65">${lsEsc(r.title)}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:4px;line-height:1.8">${lsEsc(r.text)}</div>
+      ${r.talk ? `<div style="font-size:12.5px;color:var(--text);margin-top:5px;padding:8px 10px;border-left:2px solid var(--primary);line-height:1.8">現場での言い方：${lsEsc(r.talk)}</div>` : ''}
+    </button>`).join('')}
+  </div>`;
+}
+
+async function stGlossary() {
+  const out = document.getElementById('stOut'); if (!out) return;
+  out.innerHTML = `<div class="muted" role="status" style="margin-top:11px;font-size:12.5px">用語集を開いています…</div>`;
+  let d; try { d = await API.glossary(); } catch (e) { out.innerHTML = `<div style="margin-top:11px;font-size:12.5px;color:#e11d48">${lsEsc(e.message)}</div>`; return; }
+  const rows = d.rows || [];
+  if (!rows.length) { out.innerHTML = `<div class="muted" style="margin-top:11px;font-size:12.5px">まだ用語集を出せません。章を読み進めると増えます。</div>`; return; }
+  out.innerHTML = `<div style="margin-top:11px">
+    <div class="muted" style="font-size:12px">${rows.length}語　説明は教材から引いています。出どころの章も出します。</div>
+    ${rows.map(r => `<details style="margin-top:8px;border:1px solid var(--border);border-radius:11px;background:var(--surface)">
+      <summary style="padding:12px 13px;min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none">
+        <span style="font-size:14px;font-weight:700;color:var(--text)">${lsEsc(r.term)}</span>
+        <span class="muted" style="font-size:11px;margin-left:auto">${lsEsc(r.where.code)}</span>
+      </summary>
+      <div style="padding:0 13px 13px">
+        <div style="font-size:13px;color:var(--text);line-height:1.9">${lsEsc(r.body)}</div>
+        ${r.talk ? `<div style="font-size:12.5px;color:var(--text);margin-top:6px;padding:8px 10px;border-left:2px solid var(--primary);line-height:1.8">現場での言い方：${lsEsc(r.talk)}</div>` : ''}
+        <button onclick="trLesson('${lsEsc(r.where.code)}')" style="margin-top:9px;padding:11px 15px;min-height:44px;font-size:12.5px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--primary);font-weight:600;cursor:pointer">${lsEsc(r.where.chapter)} を開く</button>
+      </div>
+    </details>`).join('')}
+  </div>`;
+}
+window.stSearch = stSearch; window.stGlossary = stGlossary;
 
 /* 教材の目次（読み物）→ 1章を開く。一問一答はその後ろに置く。 */
 function lessonList(d) {

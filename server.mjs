@@ -881,6 +881,17 @@ const server = createServer(async (req, res) => {
       }
 
       /* 章の確認問題（練習）。本試験の合否にも営業解禁にも効かない。 */
+      /* 勉強コーナー：読める章を横断して探す */
+      if (path === '/api/training/search' && req.method === 'GET') {
+        const meX = currentUser(req); if (!meX) return json(res, 401, { error: 'ログインが必要です' });
+        const q = String(url.searchParams.get('q') || '').slice(0, 120);
+        return json(res, 200, { ok: true, q, rows: training.searchAll(meX.username, q, 12) });
+      }
+      /* 勉強コーナー：用語集 */
+      if (path === '/api/training/glossary' && req.method === 'GET') {
+        const meG = currentUser(req); if (!meG) return json(res, 401, { error: 'ログインが必要です' });
+        return json(res, 200, { ok: true, rows: training.glossary(meG.username) });
+      }
       if (path === '/api/training/lesson/quiz' && req.method === 'GET') {
         const meQ = currentUser(req); if (!meQ) return json(res, 401, { error: 'ログインが必要です' });
         return json(res, 200, training.lessonQuiz(meQ.username, String(url.searchParams.get('code') || '')));
