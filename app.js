@@ -4698,7 +4698,7 @@ const FIGURES = {
      4コマ目の注記（＝その4コマの結論の一行）が枠の外に出て切れていた。
      高さを人が書かない作りにして、同じ事故が起きないようにする。 */
   __komaSvg: (label, head, panels) => {
-    const H = 20 + FIGURES.__komaH(panels) + 6;
+    const H = 20 + FIGURES.__komaH(panels) + 10;   // 下の余白。詰めると注記の下端が切れる
     return `<svg viewBox="0 0 348 ${H}" width="100%" role="img" aria-label="${label}">
       ${head ? `<text x="0" y="13" font-size="12" fill="currentColor" opacity=".6">${head}</text>` : ''}
       <g transform="translate(0,20)">${FIGURES.__koma(panels)}</g>
@@ -4711,29 +4711,62 @@ const FIGURES = {
 
   __koma: (panels) => {
     const PW = 348, GAP = 10;
-    // コマの高さは中身で決める。固定にすると、短いコマに空きができて間延びする。
-    const ph = p => 44 + p.say.length * 17 + (p.note ? 22 : 0);
-    const face = (x, y, who) => {
+    /* コマの高さは中身で決める。固定にすると、短いコマに空きができて間延びする。
+       場面のコマ（who なし）は、見出しの1行ぶんを足す。 */
+    const ph = p => {
+      const byText = 44 + p.say.length * 17 + (p.note ? 22 : 0) + (p.scene ? 18 : 0);
+      /* 顔は吹き出しより下に伸びる。セリフが1行のコマだと、
+         下に置いた注記が顔に重なる。顔の下端から必要な分を最低の高さにする。 */
+      const faceBottom = (p.scene ? 64 : 46) + 30;
+      return Math.max(byText, faceBottom + (p.note ? 26 : 10));
+    };
+
+    /* 顔は表情を変える。全員が同じ笑顔だと、どのコマが悪い例なのかが
+       赤い注記の文字を読むまで分からない。4コマなのに顔で判断できないのは作りの負け。
+         ok    … ふつう
+         sweat … 悪い例を言っている側（汗）
+         angry … 怒っているお客様
+         down  … 青ざめている側 */
+    const face = (x, y, who, mood) => {
       const c = who === 'cust' ? '#94a3b8' : '#0f7a45';
+      const m = mood || 'ok';
+      const mouth = m === 'angry' ? `M${x - 6} ${y + 9} q6 -5 12 0`
+                    : m === 'down' ? `M${x - 6} ${y + 9} q6 -4 12 0`
+                    : `M${x - 6} ${y + 6} q6 5 12 0`;
+      const brow = m === 'angry'
+        ? `<path d="M${x - 9} ${y - 8} l6 3 M${x + 9} ${y - 8} l-6 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
+        : m === 'sweat' || m === 'down'
+          ? `<path d="M${x - 9} ${y - 7} l6 -2 M${x + 9} ${y - 7} l-6 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : '';
+      const drop = (m === 'sweat' || m === 'down')
+        ? `<path d="M${x + 15} ${y - 10} q4 6 0 9 q-4 -3 0 -9z" fill="#38bdf8"/>` : '';
+      const mad = m === 'angry'
+        ? `<path d="M${x - 20} ${y - 16} l-5 -5 M${x - 22} ${y - 10} l-7 -2 M${x - 20} ${y - 4} l-6 3" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>` : '';
       return `<circle cx="${x}" cy="${y}" r="15" fill="${c}"/>
         <circle cx="${x - 5}" cy="${y - 3}" r="2" fill="#fff"/><circle cx="${x + 5}" cy="${y - 3}" r="2" fill="#fff"/>
-        <path d="M${x - 6} ${y + 6} q6 5 12 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M${x} ${y + 16} v14 M${x - 11} ${y + 22} h22" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
+        ${brow}
+        <path d="${mouth}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M${x} ${y + 16} v14 M${x - 11} ${y + 22} h22" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>
+        ${drop}${mad}`;
     };
+
     const bubble = (x, y, w, lines, tail) => `
       <rect x="${x}" y="${y}" width="${w}" height="${18 + lines.length * 17}" rx="9" fill="var(--surface)" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
       <path d="${tail}" fill="var(--surface)" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
       ${lines.map((t, i) => `<text x="${x + 11}" y="${y + 21 + i * 17}" font-size="13" fill="currentColor">${t}</text>`).join('')}`;
+
     // 1列に縦積み。2列にすると390pxの画面で右の列が隠れ、オチが見えなくなる。
     let oy = 0;
     return panels.map((p, i) => {
       const H = ph(p), y = oy; oy += H + GAP;
+      const top = p.scene ? 42 : 24;                       // 場面の見出しがある分だけ下げる
+      const fy = p.scene ? 64 : 46;
       return `<g transform="translate(0,${y})">
-        <rect x="0" y="0" width="${PW}" height="${H}" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+        <rect x="0" y="0" width="${PW}" height="${H}" rx="10" fill="${p.scene ? 'rgba(225,29,72,.05)' : 'var(--surface-2)'}" stroke="${p.scene ? '#e11d48' : 'currentColor'}" stroke-opacity="${p.scene ? '.5' : '.18'}" stroke-width="1.5"/>
         <text x="11" y="20" font-size="13" fill="currentColor" opacity=".55" font-weight="700">${i + 1}</text>
-        ${p.who ? face(p.who === 'cust' ? PW - 30 : 30, 46, p.who) : ''}
-        ${bubble(p.who === 'cust' ? 12 : 56, 24, PW - 68, p.say,
-          p.who === 'cust' ? `M${PW - 68} 44 l13 7 l-13 4 z` : `M56 44 l-13 7 l13 4 z`)}
+        ${p.scene ? `<text x="30" y="20" font-size="12" fill="#e11d48" font-weight="700">${p.scene}</text>` : ''}
+        ${p.who ? face(p.who === 'cust' ? PW - 30 : 30, fy, p.who, p.mood) : ''}
+        ${bubble(p.who === 'cust' ? 12 : 56, top, PW - 68, p.say,
+          p.who === 'cust' ? `M${PW - 68} ${top + 20} l13 7 l-13 4 z` : `M56 ${top + 20} l-13 7 l13 4 z`)}
         ${p.note ? `<text x="11" y="${H - 11}" font-size="12" fill="${p.bad ? '#e11d48' : '#0f7a45'}" font-weight="700">${p.note}</text>` : ''}
       </g>`;
     }).join('');
@@ -4890,26 +4923,286 @@ const FIGURES = {
   // 停電時にできること（L2-17）
   komaTeiden: () => FIGURES.__komaSvg('停電しても今までどおり使えるか、という質問への4コマ', '停電の話は、盛ると必ず苦情になる', [
       { who: 'cust', say: ['停電しても、今までどおり','使えるんだよね？'] },
-      { who: 'rep', say: ['はい、全部そのまま','使えます'], note: 'これを言った時点で苦情が決まる', bad: true },
-      { who: 'rep', say: ['全部そのままとは','いきません'], note: 'まず、できないことから言う' },
-      { who: 'rep', say: ['特定負荷なら決めた回路だけ。','全負荷でも、ためてある分まで','です'], note: '容量と回路で決まる、まで言う' },
+      { who: 'rep', mood: 'sweat', say: ['はい、全部そのまま','使えます'], note: 'ここで苦情が決まる', bad: true },
+      { who: 'cust', mood: 'angry', scene: '半年後・停電の夜', say: ['IHもエコキュートも','動かないんだけど！'], note: '言った本人は、その場では気づけない', bad: true },
+      { who: 'rep', say: ['特定負荷なら決めた回路だけ。','全負荷でも、ためてある分までで、','200V非対応ならIHは動きません'], note: '容量と回路と200V。ここまで言って初めて正解' },
     ]),
 
   // 電気代が上がった、の切り分け（L2-19）
   komaAgatta: () => FIGURES.__komaSvg('電気代が上がったと言われたときの4コマ', '原因を決めつけずに、明細の4つで切り分ける', [
       { who: 'cust', say: ['最近、電気代が','また上がってさ'] },
-      { who: 'rep', say: ['電力会社を変えれば','安くなりますよ'], note: '賦課金も託送も、変えても乗る', bad: true },
-      { who: 'rep', say: ['明細を30秒だけ','見せていただけますか'], note: 'どこが動いたかを一緒に見る' },
-      { who: 'rep', say: ['上がったのは燃料費調整です。','ここは使い方では動きません'], note: '動いた項目を名指しで言う' },
+      { who: 'rep', mood: 'sweat', say: ['電力会社を変えれば','安くなりますよ'], note: '賦課金も託送も、変えても乗る', bad: true },
+      { who: 'cust', mood: 'angry', scene: '乗り換えた翌月', say: ['変えたのに','下がってないじゃない'], note: '原因を見ずに答えると、必ずここに来る', bad: true },
+      { who: 'rep', say: ['明細を30秒見せてください。','上がったのは燃料費調整です。','ここは使い方では動きません'], note: '見てから、動いた項目を名指しで言う' },
     ]),
 
   // 補助金の聞かれ方（L2-20）
   komaHojokin: () => FIGURES.__komaSvg('補助金についての4コマ', '事実でない限定は不実告知。ここは一度でも言えば戻せない', [
       { who: 'cust', say: ['補助金、もらえるんだよね？'] },
-      { who: 'rep', say: ['今だけなんです。','急がないと終わります'], note: '事実でなければ不実告知', bad: true },
-      { who: 'rep', say: ['必ずもらえるとは','申し上げられません'], note: '断定しない' },
+      { who: 'rep', mood: 'sweat', say: ['今だけなんです。','急がないと終わります'], note: '事実でなければ不実告知', bad: true },
+      { who: 'cust', mood: 'angry', scene: '申請して対象外と分かった日', say: ['今だけって言ったよね。','対象じゃないって何なの'], note: '一度言えば戻せない。会社の処分につながる', bad: true },
       { who: 'rep', say: ['年度と自治体で条件が変わります。','対象か確認してお答えします'], note: '確認してから答える、で閉じる' },
     ]),
+
+  // 断られたのに粘る（L1-02）。再勧誘の禁止に触れる場面
+  komaKotowari: () => FIGURES.__komaSvg('断られたときにどこで引くか、の4コマ', '「結構です」は、はっきりした断りの意思表示', [
+      { who: 'cust', say: ['いや、うちは結構です'] },
+      { who: 'rep', mood: 'sweat', say: ['お話だけでも。','5分で終わりますので'], note: 'ここで再勧誘の禁止に触れる', bad: true },
+      { who: 'cust', mood: 'angry', scene: '後日・消費生活センターへ', say: ['断ったのに','帰ってくれなかった'], note: '会社に調査が入る。本人は粘ったとしか思っていない', bad: true },
+      { who: 'rep', say: ['失礼しました。','ここで失礼いたします'], note: '引くのが正解。次へ行く' },
+    ]),
+
+  // 金銭を預かる（L1-04）。断られないどころか、お客様から持ちかけられる
+  komaKinsen: () => FIGURES.__komaSvg('お金を預かってと言われたときの4コマ', 'お客様から持ちかけられる。だから断り方を型で持っておく', [
+      { who: 'cust', say: ['銀行に行くのが面倒でね。','お金、預かってくれない？'] },
+      { who: 'rep', mood: 'sweat', say: ['分かりました。','お預かりします'], note: '最も重い処分につながる行為', bad: true },
+      { who: 'cust', mood: 'angry', scene: '金額が合わないと分かった日', say: ['渡した額と','領収書が違う'], note: '預かった時点で、言い分が成立しなくなる', bad: true },
+      { who: 'rep', say: ['お金はお預かりできない','決まりになっています。','お振込か、ご一緒に窓口へ'], note: '例外なし。ここは迷わない' },
+    ]),
+
+  // 実質0円（L2-06）。遅れて効いてくる失敗の典型
+  komaJisshitsu: () => FIGURES.__komaSvg('実質0円と言われたときの4コマ', '月々の額だけを言うのは不十分。総額・金利・期間まで', [
+      { who: 'cust', say: ['月々の支払いゼロで','いいってこと？'] },
+      { who: 'rep', mood: 'sweat', say: ['はい、実質0円です'], note: '月々の額だけを示すのは不十分', bad: true },
+      { who: 'cust', mood: 'angry', scene: '契約後・明細を見て', say: ['金利と総額、','こんな話は聞いてない'], note: '景品表示法・特商法・割賦販売法にかかる', bad: true },
+      { who: 'rep', say: ['お支払総額は◯円、金利◯%、','期間◯年です。そのうえで','月々のご負担はこうなります'], note: '総額から先に言う' },
+    ]),
+
+  // 他社を落とす（L2-09／L2-27）。撤退の話を武器にしてしまう
+  komaTettai: () => FIGURES.__komaSvg('他社が撤退したと聞かれたときの4コマ', '撤退の話は、不安を煽る道具にしない', [
+      { who: 'cust', say: ['パナソニック、','撤退したんでしょ？'] },
+      { who: 'rep', mood: 'sweat', say: ['そうなんです。だから','うちのメーカーが安心で'], note: '不安を煽って契約を急がせる形になる', bad: true },
+      { who: 'cust', mood: 'angry', scene: '他社に確認された日', say: ['販売は続いてるって','言われたけど'], note: '不実告知。他社を落とすのは不正競争防止法にも触れる', bad: true },
+      { who: 'rep', say: ['生産からの撤退で、販売は','続いています。保証とアフターも','従来どおりと発表されています'], note: '答えるのは撤退の有無ではなく、保証とアフター' },
+    ]),
+
+  // 点検商法（L2-26）。処分の入口そのもの
+  komaTenken: () => FIGURES.__komaSvg('訪問の入り方の4コマ', '目的を隠して上がるのが、処分の入口', [
+      { who: 'rep', mood: 'sweat', say: ['点検に伺いました'], note: '勧誘目的を隠している。この一言が入口', bad: true },
+      { who: 'rep', mood: 'sweat', say: ['（上がってから）','ところで蓄電池なんですが'], note: '法3条の勧誘目的の明示に反する', bad: true },
+      { who: 'cust', mood: 'angry', scene: '行政処分の公表に社名が載る', say: ['点検だと言われて','上げてしまった'], note: '本人ではなく会社が処分を受ける', bad: true },
+      { who: 'rep', say: ['◯◯株式会社の△△です。','電気のご提案で回っています。','お話を続けてよろしいですか'], note: '社名・目的・商品。先に全部言う' },
+    ]),
+
+  // kWとkWhのすり替え（L2-15）。盛るつもりがなくても盛ってしまう
+  komaKw: () => FIGURES.__komaSvg('5kWってどれくらい、と聞かれたときの4コマ', '設備の大きさを聞かれて、発電量で答えてしまう', [
+      { who: 'cust', say: ['5kWって、','どれくらい減るの？'] },
+      { who: 'rep', mood: 'sweat', say: ['年に5,000kWh','減りますよ'], note: 'kW（大きさ）をkWh（量）にすり替えている', bad: true },
+      { who: 'cust', mood: 'angry', scene: '1年後・明細を見て', say: ['言われた量に','全然届いてない'], note: '量を断定すると、必ず差が出る', bad: true },
+      { who: 'rep', say: ['5kWは設備の大きさです。','どれだけ発電するかは、お宅の','屋根で計算してお出しします'], note: '大きさと量を分けて、計算してから出す' },
+    ]),
+
+  /* ---- メーカー章の共通部品（幅348）----
+     列の幅に収まる幅で作る。560で作ると390pxの画面で右が隠れ、
+     右に置いた条件や注意が読まれない。
+     数値はすべて各社の公式サイト・カタログの記載。食い違うものは図でも断定しない。 */
+
+  /* 図の中の文字は折り返されない。長い注記を1行で置くと右が切れて読めなくなるので、
+     幅から入る文字数を出して折る。半角は全角の約0.55として数える。 */
+  __wrapT: (t, width, size) => {
+    const per = size * 1.04;                      // 全角1文字あたりの幅（余裕を見て大きめに取る）
+    const max = Math.max(6, (width - 6) / per);
+    const out = []; let cur = '', w = 0;
+    for (const ch of String(t)) {
+      const cw = /[\x00-\x7F｡-ﾟ]/.test(ch) ? 0.55 : 1;
+      if (w + cw > max) { out.push(cur); cur = ''; w = 0; }
+      cur += ch; w += cw;
+    }
+    if (cur) out.push(cur);
+    return out;
+  },
+
+  /* 保証の帯。年数だけでなく「条件」を赤で刺す。年数だけで比べさせないため。
+     名前は棒の横ではなく上に置く。横に置くと名前の幅が足りず、
+     文字を小さくするしかなくなって、390pxの画面で読めない大きさになる。 */
+  __hoshou: (label, rows, foot) => {
+    const W = 348, BW = 300, MAX = 30, WR = FIGURES.__wrapT;
+    const labL = WR(label, W, 13);
+    const condL = rows.map(r => r.cond ? WR(r.cond, W, 12.5) : []);
+    const footL = foot ? WR(foot, W, 13) : [];
+    const rowH = (i) => 34 + condL[i].length * 16;
+    let y = 4 + labL.length * 16;
+    const head = labL.map((t, i) => `<text x="0" y="${13 + i * 16}" font-size="13" fill="currentColor" opacity=".65">${t}</text>`).join('');
+    const body = rows.map((r, i) => {
+      const top = y; y += rowH(i) + 8;
+      const w = Math.max(14, (r.years / MAX) * BW);
+      return `<text x="0" y="${top + 12}" font-size="13.5" fill="currentColor">${r.name}</text>
+        <rect x="0" y="${top + 18}" width="${BW}" height="13" rx="4" fill="currentColor" opacity=".07"/>
+        <rect x="0" y="${top + 18}" width="${w}" height="13" rx="4" fill="${r.cond ? '#f59e0b' : '#0f7a45'}"/>
+        <text x="${BW + 6}" y="${top + 29}" font-size="13" fill="currentColor" font-weight="700">${r.years}年</text>
+        ${condL[i].map((t, k) => `<text x="0" y="${top + 44 + k * 16}" font-size="12.5" fill="#e11d48">${t}</text>`).join('')}`;
+    }).join('');
+    const H = y + footL.length * 17 + 4;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label}">
+      ${head}${body}
+      ${footL.map((t, i) => `<text x="0" y="${y + 12 + i * 17}" font-size="13" fill="#e11d48" font-weight="700">${t}</text>`).join('')}
+    </svg>`;
+  },
+
+  // 容量。公称だけを言うと盛ったことになる、を長さで見せる
+  __youryou: (label, rows, foot) => {
+    const W = 348, BW = 258, WR = FIGURES.__wrapT;
+    const max = Math.max(...rows.map(r => r.v));
+    const labL = WR(label, W, 13);
+    const footL = foot ? WR(foot, W, 13) : [];
+    let y = 6 + labL.length * 16;
+    const head = labL.map((t, i) => `<text x="0" y="${13 + i * 16}" font-size="13" fill="currentColor" opacity=".65">${t}</text>`).join('');
+    const body = rows.map(r => {
+      const top = y; y += 32;
+      const w = Math.max(14, (r.v / max) * BW);
+      return `<text x="0" y="${top + 12}" font-size="13" fill="currentColor">${r.name}</text>
+        <rect x="0" y="${top + 17}" width="${w}" height="12" rx="4" fill="${r.weak ? 'currentColor' : '#0f7a45'}" opacity="${r.weak ? '.2' : '1'}"/>
+        <text x="${w + 6}" y="${top + 27}" font-size="12.5" fill="currentColor" font-weight="700">${r.t}</text>`;
+    }).join('');
+    const H = y + footL.length * 17 + 4;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label}">
+      ${head}${body}
+      ${footL.map((t, i) => `<text x="0" y="${y + 12 + i * 17}" font-size="13" fill="#e11d48" font-weight="700">${t}</text>`).join('')}
+    </svg>`;
+  },
+
+  /* ---- 図が1枚も無かったメーカー7章 ---- */
+
+  cicHoshou: () => FIGURES.__hoshou('長州産業の保証（カタログの記載）', [
+    { name: 'モジュール出力', years: 30 },
+    { name: '構成機器', years: 15 },
+    { name: '施工（雨漏り含む）', years: 10 },
+  ], '「長州産業だけ」はカタログの表現。そのまま断定で言わない'),
+
+  dmmYouryou: () => FIGURES.__youryou('DMMの蓄電池 容量（カタログの記載）', [
+    { name: '21.5kWh', v: 21.5, t: '21.5' },
+    { name: '14.3kWh', v: 14.3, t: '14.3' },
+    { name: '7.1kWh', v: 7.1, t: '7.1' },
+  ], 'サイクル寿命12,000は試験の実測値。保証値ではない'),
+
+  kyoceraHoshou: () => FIGURES.__hoshou('京セラの保証（公式の記載）', [
+    { name: '機器', years: 15, cond: '申込書を1年以内に出さないと1年になる' },
+    { name: '容量', years: 15, cond: '未提出だと対象外' },
+    { name: '自然災害', years: 10, cond: '未提出だと対象外' },
+  ], '年数より先に、申込書が出ているかを確認する'),
+
+  panaHoshou: () => FIGURES.__hoshou('パナソニックの保証（公式の記載）', [
+    { name: 'モジュール出力', years: 25, cond: '10年で81%未満・25年で72%未満が対象' },
+    { name: 'モジュール瑕疵', years: 15 },
+    { name: 'システム機器瑕疵', years: 15 },
+    { name: '自然災害補償', years: 15, cond: 'スタンドアロンタイプは対象外' },
+  ], '部材で年数が違う。冷却ファン10年、リモコン液晶1年'),
+
+  huaweiHoshou: () => FIGURES.__hoshou('HUAWEIの保証（公式の中で食い違っている）', [
+    { name: 'パワコン（製品ページ）', years: 20, cond: 'よくある質問では「その他の製品は5年」' },
+    { name: '蓄電池（製品ページ）', years: 15, cond: 'よくある質問では「LUNA2000は10年」' },
+  ], '公式の中で分かれている。断定せず、保証書で確認してから答える'),
+
+  hanwhaHoshou: () => FIGURES.__hoshou('ハンファのパネル製品保証（シリーズで倍以上違う）', [
+    { name: 'Re.RISE-NBC', years: 30 },
+    { name: 'Re.RISE-G3', years: 25 },
+    { name: 'Q.TRON M-G2.4＋', years: 25 },
+    { name: 'Re.RISE-S', years: 12 },
+  ], '「ハンファのパネルは30年保証」とは言わない。型番で変わる'),
+
+  eibsYouryou: () => FIGURES.__youryou('EIBS No.8 の蓄電池（公式の記載）', [
+    { name: '2台・定格', v: 15.4, t: '15.4 kWh', weak: true },
+    { name: '1台・定格', v: 7.7, t: '7.7 kWh', weak: true },
+    { name: '1台・初期実効', v: 6.8, t: '6.8 kWh' },
+  ], '定格と初期実効は別の数字。大きいほうだけを言わない'),
+
+  /* ---- 残り4章（幅348で作る）---- */
+
+  // L1-03 クーリングオフの起算日。「契約した日」と思い込んでいる人が多い
+  coolingStart: () => {
+    const W = 348, WR = FIGURES.__wrapT;
+    const note = WR('書面が欠けていたり記載が足りなければ、そもそも8日が始まらない。「もう過ぎました」と言う前に、書面を確認する。', W, 12.5);
+    const warn = WR('「できません」と言うと、正しい書面を出し直した日から8日に戻る', W, 12.5);
+    const H = 112 + warn.length * 17 + 8 + note.length * 16;
+    const box = (x, y, w, t1, t2, on) => `
+      <rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on ? 'rgba(15,122,69,.1)' : 'var(--surface-2)'}" stroke="${on ? '#0f7a45' : 'currentColor'}" stroke-opacity="${on ? '1' : '.2'}" stroke-width="1.5"/>
+      <text x="${x + w / 2}" y="${y + 17}" font-size="12.5" fill="currentColor" text-anchor="middle">${t1}</text>
+      <text x="${x + w / 2}" y="${y + 33}" font-size="12.5" fill="${on ? '#0f7a45' : 'currentColor'}" font-weight="700" text-anchor="middle">${t2}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="クーリングオフの起算日">
+      <text x="0" y="13" font-size="13" fill="currentColor" opacity=".65">1日目はどこか</text>
+      ${box(0, 22, 166, '契約した日', '1日目ではない', false)}
+      ${box(182, 22, 166, '書面を受け取った日', 'ここが1日目', true)}
+      <text x="0" y="80" font-size="12.5" fill="currentColor">申込書面と契約書面のうち、早く受け取ったほうの日</text>
+      <rect x="0" y="90" width="${W}" height="16" rx="5" fill="#0f7a45" opacity=".16"/>
+      <text x="6" y="102" font-size="12" fill="currentColor" font-weight="700">1日目</text>
+      <text x="${W - 6}" y="102" font-size="12" fill="currentColor" font-weight="700" text-anchor="end">8日目まで解除できる</text>
+      ${warn.map((t, i) => `<text x="0" y="${124 + i * 17}" font-size="12.5" fill="#e11d48" font-weight="700">${t}</text>`).join('')}
+      ${note.map((t, i) => `<text x="0" y="${132 + warn.length * 17 + i * 16}" font-size="12.5" fill="currentColor" opacity=".8">${t}</text>`).join('')}
+    </svg>`;
+  },
+
+  // L3-01 特商法の4つの柱。順番が訪問の流れと同じであることを見せる
+  tokushoPillars: () => {
+    const W = 348, WR = FIGURES.__wrapT;
+    const rows = [
+      ['玄関先で', '氏名等の明示', '第3条', '社名・勧誘目的・商品を先に言う'],
+      ['断られたら', '再勧誘の禁止', '第3条の2', '「結構です」で引く'],
+      ['契約のとき', '書面の交付', '第4条・第5条', '申込書面と契約書面'],
+      ['ぜんぶ通して', '禁止行為', '第6条', '嘘・黙り・威迫・誘い出し'],
+    ];
+    const H = 26 + rows.length * 40 + 42;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="特定商取引法の4つの規制">
+      <text x="0" y="13" font-size="13" fill="currentColor" opacity=".65">訪問の流れに沿って並んでいる</text>
+      ${rows.map((r, i) => {
+        const y = 22 + i * 40;
+        return `<rect x="0" y="${y}" width="${W}" height="34" rx="8" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+          <text x="10" y="${y + 15}" font-size="11.5" fill="currentColor" opacity=".6">${r[0]}</text>
+          <text x="10" y="${y + 29}" font-size="13.5" fill="currentColor" font-weight="700">${r[1]}</text>
+          <text x="${W - 10}" y="${y + 15}" font-size="11.5" fill="#0f7a45" font-weight="700" text-anchor="end">${r[2]}</text>
+          <text x="${W - 10}" y="${y + 29}" font-size="11.5" fill="currentColor" opacity=".75" text-anchor="end">${r[3]}</text>`;
+      }).join('')}
+      <text x="0" y="${H - 22}" font-size="12.5" fill="#e11d48" font-weight="700">違反は指示・業務停止命令・業務禁止命令の対象</text>
+      <text x="0" y="${H - 5}" font-size="12.5" fill="#e11d48">不実告知などは刑事罰。法人は1億円以下の罰金の定め</text>
+    </svg>`;
+  },
+
+  // L3-02 4つの禁止行為。「言った」だけでなく「言わなかった」も入ることを見せる
+  kinshi4: () => {
+    const W = 348, WR = FIGURES.__wrapT;
+    const rows = [
+      ['事実と違うことを告げる', '不実告知', '価格・期間・品質・保証・権利'],
+      ['わざと言わない', '事実不告知', '聞かれなかったから、は通らない'],
+      ['威迫して困惑させる', '威迫困惑', '大声・取り囲む・帰らない'],
+      ['目的を隠して誘い出す', '誘引', 'キャッチ・アポイントメント'],
+    ];
+    const foot = WR('高齢のお客様が理解できていない様子なら、ご家族の同席をお願いし、その場での契約は見送る。', W, 12.5);
+    const H = 24 + rows.length * 38 + 14 + foot.length * 16;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="やってはいけない4つの行為">
+      <text x="0" y="13" font-size="13" fill="currentColor" opacity=".65">契約させるためでも、解除を妨げるためでも禁止</text>
+      ${rows.map((r, i) => {
+        const y = 20 + i * 38;
+        return `<rect x="0" y="${y}" width="${W}" height="32" rx="8" fill="rgba(225,29,72,.06)" stroke="#e11d48" stroke-opacity=".45" stroke-width="1.5"/>
+          <text x="10" y="${y + 14}" font-size="13" fill="currentColor" font-weight="700">${r[0]}</text>
+          <text x="${W - 10}" y="${y + 14}" font-size="11.5" fill="#e11d48" font-weight="700" text-anchor="end">${r[1]}</text>
+          <text x="10" y="${y + 27}" font-size="11.5" fill="currentColor" opacity=".75">${r[2]}</text>`;
+      }).join('')}
+      ${foot.map((t, i) => `<text x="0" y="${28 + rows.length * 38 + i * 16}" font-size="12.5" fill="currentColor">${t}</text>`).join('')}
+    </svg>`;
+  },
+
+  // L3-04 起きたときの順番。お詫びが先、という社内マニュアルの順番そのもの
+  jikoFlow: () => {
+    const W = 348, WR = FIGURES.__wrapT;
+    const warn = WR('放置した誤りは不実告知として扱われえる。すぐ訂正し、上長に報告し、記録を残す。', W - 20, 12.5);
+    const steps = [['1', 'まず入電・訪問', 'お詫びが1番先'], ['2', '正確な事実', '調べてから、ではない'],
+                   ['3', '上司へ伝える', '抱え込まない'], ['4', '説明と謝罪', ''], ['5', '再発防止', '']];
+    const boxH = 30 + warn.length * 17;
+    const H = 26 + steps.length * 34 + boxH + 10;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="苦情が起きたときの順番">
+      <text x="0" y="13" font-size="13" fill="currentColor" opacity=".65">順番が決まっている（社内マニュアル）</text>
+      ${steps.map((st, i) => {
+        const y = 22 + i * 34;
+        return `<circle cx="13" cy="${y + 13}" r="12" fill="#0f7a45"/>
+          <text x="13" y="${y + 18}" font-size="12.5" fill="#fff" font-weight="700" text-anchor="middle">${st[0]}</text>
+          <text x="34" y="${y + 12}" font-size="13.5" fill="currentColor" font-weight="700">${st[1]}</text>
+          ${st[2] ? `<text x="${W - 4}" y="${y + 12}" font-size="12" fill="#e11d48" font-weight="700" text-anchor="end">${st[2]}</text>` : ''}
+          ${i < 4 ? `<line x1="13" y1="${y + 26}" x2="13" y2="${y + 34}" stroke="#0f7a45" stroke-width="2"/>` : ''}`;
+      }).join('')}
+      <rect x="0" y="${H - boxH - 4}" width="${W}" height="${boxH}" rx="8" fill="var(--surface-2)" stroke="#e11d48" stroke-width="1.5"/>
+      <text x="10" y="${H - boxH + 13}" font-size="12.5" fill="#e11d48" font-weight="700">自分の説明の誤りに気づいたら</text>
+      ${warn.map((t, i) => `<text x="10" y="${H - boxH + 31 + i * 17}" font-size="12.5" fill="currentColor">${t}</text>`).join('')}
+    </svg>`;
+  },
 
   /* ---- メーカー別（L2-21 ニチコン／L2-22 オムロン）の図 ----
      数値はすべて公式サイトの記載。公式の中で食い違っているものは、図でも断定しない。 */
@@ -5291,6 +5584,14 @@ function lsEsc(t) { return String(t == null ? '' : t).replace(/</g, '&lt;'); }
 
 /* 図が列幅に収まっているかを見て、はみ出しているものにだけ案内を出す。
    収まっている図に「横に送れます」と出すと、嘘の案内になる。 */
+/* 列の幅に収まるように作った図（幅380以下）は引き伸ばさない。
+   最低幅520pxは、560で作った古い図の文字を読める大きさに保つためのもの。
+   新しく作る図は列の幅で作るので、この縛りは要らない。 */
+function figIsNarrow(svg) {
+  const m = String(svg).match(/viewBox="0 0 (\d+)/);
+  return !!m && +m[1] <= 380;
+}
+
 function figMarkOverflow(root) {
   (root || document).querySelectorAll('.fig-wrap').forEach(w => {
     const box = w.querySelector('.ls-fig'); if (!box) return;
@@ -5363,10 +5664,10 @@ function lsRender() {
   const secs = (d.sections || []).map((s, i) => `
     <section style="margin-top:22px">
       <h3 style="font-size:15px;font-weight:700;color:var(--text);line-height:1.5;margin:0">${i + 1}　${lsEsc(s.h)}</h3>
-      ${s.figure && FIGURES[s.figure] ? `<div class="fig-wrap">
-        <div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig${/^koma/.test(s.figure) ? ' koma' : ''}" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${FIGURES[s.figure]()}</div>
+      ${s.figure && FIGURES[s.figure] ? (() => { const svg = FIGURES[s.figure](); return `<div class="fig-wrap">
+        <div role="img" aria-label="${lsEsc(s.h)}の図" class="ls-fig${/^koma/.test(s.figure) ? ' koma' : ''}${figIsNarrow(svg) ? ' narrow' : ''}" style="margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--text)">${svg}</div>
         <div class="fig-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>横に送ると続きがあります</div>
-      </div>` : ''}
+      </div>`; })() : ''}
       ${lsBody(s.body)}
       ${s.talk ? `<div style="margin-top:12px;padding:12px 14px;border-left:3px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0">
         <div style="font-size:11px;font-weight:700;color:var(--primary)">具体例　現場での言い方</div>
