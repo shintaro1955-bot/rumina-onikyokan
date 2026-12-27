@@ -6,6 +6,9 @@ import { check, format, standard } from '../lib/univafit.mjs';
 const snap = JSON.parse(readFileSync(new URL('../cyzen-snapshot/snapshot.json', import.meta.url), 'utf8'));
 const users = new Map(Object.entries(snap.users));
 const records = snap.days;
+// 停止中の人は同梱データに残していないので、架空の1名で確かめる
+users.set('99-9999', { name: '架空停止', attr: 'アポインター/パートナー/株式会社UNIVA/FIT', group: '', suspended: true, lastUse: '2026-07-10' });
+records.push({ ...records.find(r => r.date === '2026-07-10' && r.visitsSelf > 0), code: '99-9999' });
 
 // 前月が無い7月は直近30日の上位20%で出す
 const std = standard('2026-07-10', { records, users });

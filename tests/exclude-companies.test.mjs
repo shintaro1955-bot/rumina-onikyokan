@@ -1,13 +1,25 @@
 // 取引終了の会社（既定：アフターホーム／KARMA／G.WORTH）の人が、名簿・ランキング・
 // アポコーチ・研修・寺子屋・LINE宛先・歩行集計のどこにも出てこないことを確かめる。
 // 同梱スナップショットを読む（アフターホームは5名）。作業用の保存先は一時フォルダにする。
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const tmp = mkdtempSync(join(tmpdir(), 'onikyokan-exclude-'));
 process.env.DATA_DIR = tmp;
 process.env.CYZEN_DATA_DIR = join(tmp, 'cyzen-none');      // CSVは無し＝同梱スナップショットを使う
+// 辞めた人の名前は同梱データに残していないので、テスト用に架空の5名と利用停止の1名を足したものを読む
+const fixture = JSON.parse(readFileSync(new URL('../cyzen-snapshot/snapshot.json', import.meta.url), 'utf8'));
+const AH = { '00-0190': '架空一郎', '00-0191': '架空二郎', '00-0192': '架空三郎', '00-0326': '架空四郎', '00-0254': '架空五郎' };
+const base = fixture.days.find(d => d.visitsSelf > 0 && d.apo > 0);
+for (const [code, name] of Object.entries(AH)) {
+  fixture.users[code] = { name, attr: 'アポインター/パートナー/アフターホーム株式会社', group: '', suspended: false, lastUse: '2026-07-16' };
+  fixture.days.push({ ...base, code });
+}
+fixture.users['99-9999'] = { name: '架空停止', attr: 'アポインター/パートナー', group: '', suspended: true, lastUse: '2026-07-16' };
+for (const date of [...new Set(fixture.days.map(d => d.date))]) fixture.days.push({ ...base, code: '99-9999', date });
+process.env.CYZEN_SNAPSHOT = join(tmp, 'snapshot.json');
+writeFileSync(process.env.CYZEN_SNAPSHOT, JSON.stringify(fixture));
 process.env.TERAKOYA_LIST = join(tmp, 'terakoya-targets.csv');
 delete process.env.EXCLUDE_COMPANIES;
 delete process.env.PORTAL_URL;
@@ -37,7 +49,6 @@ check('未設定なら既定の3社', ex.excludedCompanies().join() === ex.EXCLU
 
 /* ---- 3) cyzen の名簿・日次から外れている ---- */
 const cyzen = await import('../lib/cyzen.mjs');
-const AH = { '00-0190': '架空一郎', '00-0191': '架空二郎', '00-0192': '架空三郎', '00-0326': '架空四郎', '00-0254': '架空五郎' };
 const codes = Object.keys(AH), names = Object.values(AH);
 const users = cyzen.usersMap();
 check('名簿にアフターホームの人がいない', codes.every(c => !users.has(c)));
@@ -46,6 +57,7 @@ check('日次レコードにも残っていない', cyzen.records().every(r => !
 check('除外した人の一覧に5名とも載る', codes.every(c => cyzen.excludedPeople().some(p => p.code === c)));
 check('status に除外人数が出る', cyzen.status().excluded >= 5, 'excluded=' + cyzen.status().excluded);
 check('KPI一覧(roster)に出ない', cyzen.roster().rows.every(r => !codes.includes(r.code)));
+check('利用停止の人も一覧(roster)・伸び(trends)に出ない', cyzen.usersMap().has('99-9999') && cyzen.roster().rows.every(r => r.code !== '99-9999') && cyzen.trends().rows.every(r => r.code !== '99-9999'));
 check('伸び(trends)に出ない', cyzen.trends().rows.every(r => !codes.includes(r.code)));
 check('氏名からコードを引けない（SSOで紐付かない）', names.every(n => cyzen.codeByName(n) === null));
 const dates = [...new Set(cyzen.records().map(r => r.date))];
